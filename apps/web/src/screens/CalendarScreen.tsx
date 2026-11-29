@@ -227,7 +227,7 @@ export function CalendarScreen() {
           <span className="flex items-center gap-1.5">
             <span
               aria-hidden
-              className="numeric flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-surface"
+              className="numeric flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-surface"
             >
               2
             </span>
@@ -327,7 +327,7 @@ function DayCell({
             aria-hidden
             className={cx(
               'absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full',
-              'bg-primary text-[10px] leading-none font-bold text-surface ring-2',
+              'bg-primary text-[10px] leading-none font-semibold text-surface ring-2',
               selected ? 'ring-elevated' : 'ring-surface',
             )}
           >

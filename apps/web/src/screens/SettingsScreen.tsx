@@ -1217,13 +1217,10 @@ function Group({
     // a section around sections made "the section with this heading" match
     // two of them.
     <div role="group" aria-labelledby={id} className="flex flex-col gap-3 pt-2">
-      {/* Small capitals rather than a title: the cards under it already have
+      {/* A small muted label rather than a title: the cards under it already have
           titles of this size, and a group heading as large as them would
           read as one more card's. */}
-      <h2
-        id={id}
-        className="px-1 text-xs leading-4 font-semibold tracking-[0.08em] text-muted uppercase"
-      >
+      <h2 id={id} className="px-1 text-sm leading-5 font-medium text-muted">
         {title}
       </h2>
       {children}

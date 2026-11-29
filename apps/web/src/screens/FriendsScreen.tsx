@@ -137,7 +137,7 @@ export function FriendsScreen() {
   return (
     <main className="mx-auto flex min-h-full max-w-2xl flex-col gap-4 px-4 pt-safe-top pb-safe-bottom">
       <header data-tour="friends" className="flex items-center justify-between gap-4 pt-6">
-        <h1 className="text-3xl font-bold text-primary">{t().friends.title}</h1>
+        <h1 className="text-2xl font-semibold text-primary">{t().friends.title}</h1>
         <button
           type="button"
           aria-label={t().friends.addFriend}
@@ -482,10 +482,7 @@ function BestLifts({ lifts }: { readonly lifts: readonly CardLift[] }) {
   const captionId = useId();
   return (
     <div className="mt-3 border-t border-subtle/70 pt-3">
-      <p
-        id={captionId}
-        className="text-[11px] leading-4 font-semibold tracking-[0.08em] text-muted uppercase"
-      >
+      <p id={captionId} className="text-sm leading-5 text-muted">
         {t().friends.card.bestLifts}
       </p>
       {lifts.length === 0 ? (

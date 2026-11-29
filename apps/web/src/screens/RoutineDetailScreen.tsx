@@ -178,7 +178,7 @@ export function RoutineDetailScreen() {
                   className="flex flex-col gap-2 rounded-card border-l-4 border-subtle pl-2"
                 >
                   <div className="flex items-center gap-1 pl-2">
-                    <p className="flex-1 text-xs font-semibold tracking-wide text-accent uppercase">
+                    <p className="flex-1 text-sm font-medium text-accent">
                       {t().profile.routine.supersetLabel(label)}
                     </p>
                     <button

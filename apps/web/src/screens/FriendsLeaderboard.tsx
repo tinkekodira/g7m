@@ -299,7 +299,7 @@ function BoardRow({ row }: { readonly row: BoardRowView }) {
       <span aria-hidden className="flex shrink-0 flex-col items-end gap-2">
         <span
           className={cx(
-            'numeric text-xl leading-none font-bold',
+            'numeric text-xl leading-none font-semibold',
             row.rank === null ? 'text-muted' : metal === undefined ? 'text-primary' : 'podium-ink',
           )}
         >

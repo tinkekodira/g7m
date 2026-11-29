@@ -153,7 +153,7 @@ function Overview({ list, now }: { readonly list: readonly Achievement[]; readon
     <section className="rise rounded-card border border-subtle bg-surface p-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm text-secondary">
-          <span className="numeric text-3xl font-bold text-primary">{earned}</span>
+          <span className="numeric text-3xl font-semibold text-primary">{earned}</span>
           <span className="numeric text-lg text-muted"> / {total}</span>
           <span className="sr-only">{t().history.achievements.earnedSr}</span>
         </p>
@@ -262,7 +262,7 @@ function Badge({
       <div className="min-w-0">
         <p
           className={cx(
-            'text-[15px] leading-tight font-extrabold tracking-tight',
+            'text-[15px] leading-tight font-semibold',
             earned ? 'text-primary' : 'text-secondary',
           )}
         >

@@ -233,7 +233,7 @@ function FriendWorkout({
           </span>
           <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-muted" />
         </Link>
-        <h1 className="text-2xl font-bold text-primary">{title}</h1>
+        <h1 className="text-2xl font-semibold text-primary">{title}</h1>
         <p className="numeric mt-1 text-sm text-secondary">
           {describeWorkoutDay(session.startedAt, new Date())}
           {duration !== null && ` · ${duration}`}
@@ -248,7 +248,7 @@ function FriendWorkout({
           onClick={() => {
             void start();
           }}
-          className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 text-lg font-medium text-on-accent shadow-floating select-none hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:bg-strong disabled:text-muted disabled:shadow-none"
+          className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-control bg-accent px-6 text-lg font-medium text-on-accent transition-colors duration-150 select-none hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:bg-strong disabled:text-muted"
         >
           <PlayIcon className="size-5" />
           {busy ? t().friends.session.settingUp : t().friends.session.doIt}

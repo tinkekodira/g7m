@@ -46,7 +46,7 @@ test('a workout level gain celebrates only after Continue, works offline and nev
   await context.setOffline(true);
   await page.getByRole('button', { name: 'Finish workout' }).click();
   await expect(page.getByRole('heading', { name: 'Workout saved' })).toBeVisible();
-  await expect(page.locator('.recap-level')).toContainText('Level up!');
+  await expect(page.locator('.recap-level')).toContainText('Level up');
   const dialog = page.getByRole('dialog', { name: 'Level up', exact: true });
   await expect(dialog).toHaveCount(0);
   await page.getByRole('button', { name: 'Show Exercise log' }).click();

@@ -67,7 +67,7 @@ export function RouteSkeleton({
   return (
     <main className={`skeleton-screen pb-safe-bottom skeleton-${pathname.slice(1)}`}>
       <header className="pt-6">
-        <h1 className="text-3xl font-bold text-primary">{title}</h1>
+        <h1 className="text-2xl font-semibold text-primary">{title}</h1>
       </header>
       {pathname === '/learn' ? (
         <BodySkeleton className="h-[52vh]" />

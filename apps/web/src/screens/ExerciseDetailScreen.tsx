@@ -277,7 +277,7 @@ function ExerciseDetail({
           <ol className="flex min-w-0 flex-col gap-4">
             {exercise.instructions.map((step, index) => (
               <li key={step} className="flex gap-3 text-sm leading-relaxed text-secondary">
-                <span className="numeric flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent">
+                <span className="numeric flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-on-accent">
                   {index + 1}
                 </span>
                 <span>{step}</span>
@@ -401,7 +401,7 @@ function OneRepMax({
     <section className="exercise-strength">
       <TrendIcon className="exercise-strength-icon size-7 text-accent" />
       <h2 className="text-sm font-medium text-secondary">{t().library.detail.oneRepMax}</h2>
-      <p className="numeric mt-1 text-2xl font-bold text-primary">
+      <p className="numeric mt-1 text-2xl font-semibold text-primary">
         {estimate(shown.estimate.valueKg)}
       </p>
       <p className="mt-1 text-sm text-secondary">

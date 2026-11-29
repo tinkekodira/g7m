@@ -202,13 +202,13 @@ function AchievementBanner({
           <span className="min-w-0 flex-1">
             <span
               className={cx(
-                'block text-[11px] font-semibold tracking-wider uppercase',
+                'block text-sm leading-5',
                 secret ? 'text-badge-secret' : loud ? 'text-accent' : 'text-muted',
               )}
             >
               {eyebrow}
             </span>
-            <span className="block truncate text-lg leading-tight font-extrabold text-primary">
+            <span className="block truncate text-lg leading-tight font-semibold text-primary">
               {title}
             </span>
             <span className="block text-xs text-secondary">{detail}</span>

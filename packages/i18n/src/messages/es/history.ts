@@ -137,7 +137,7 @@ export const history: Messages['history'] = {
       reps: (n: number) => `${String(n)} ${n === 1 ? 'rep.' : 'reps.'}`,
     },
     earned: 'Conseguido en esta sesión',
-    levelUp: '¡Subes de nivel!',
+    levelUp: 'Subes de nivel',
     levels: (before: number, after: number) => `Nivel ${String(before)} → Nivel ${String(after)}`,
   },
   levelUp: {
@@ -145,7 +145,7 @@ export const history: Messages['history'] = {
     toward: (level: number) => `XP para el nivel ${String(level)}`,
     level: (level: number) => `Nivel ${String(level)}`,
     to: ' a ',
-    go: '¡Vamos!',
+    go: 'Vamos',
   },
   muscleBody: {
     label: (muscles: string) =>

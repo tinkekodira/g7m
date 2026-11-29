@@ -203,7 +203,7 @@ export function GoalScreen() {
 function CurrentGoal({ goal, now }: { readonly goal: Goal; readonly now: Date }) {
   return (
     <section className="rise rounded-card bg-accent px-4 py-3 text-on-accent">
-      <p className="text-xs uppercase opacity-80">{t().profile.goal.trainingFor}</p>
+      <p className="text-sm opacity-80">{t().profile.goal.trainingFor}</p>
       <p className="text-xl font-semibold">
         {goal.selectedGoals.map((value) => GOAL_LABELS[value]).join(', ')}
       </p>

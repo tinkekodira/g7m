@@ -104,11 +104,9 @@ export function YourCode({ code }: { readonly code: string }) {
 
   return (
     <div>
-      <p className="text-[11px] leading-4 font-semibold tracking-[0.08em] text-muted uppercase">
-        {t().friends.code.yours}
-      </p>
+      <p className="text-sm leading-5 text-muted">{t().friends.code.yours}</p>
       <p
-        className="numeric mt-1 font-mono text-4xl font-bold tracking-[0.25em] text-primary"
+        className="numeric mt-1 font-mono text-4xl font-semibold tracking-[0.25em] text-primary"
         aria-label={t().friends.code.yoursLabel(code.split('').join(' '))}
       >
         {code}

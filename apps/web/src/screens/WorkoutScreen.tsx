@@ -1109,9 +1109,7 @@ function SupersetFrame({
       className="flex flex-col gap-3 rounded-card border-l-4 border-subtle pl-2"
     >
       <div className="flex items-center justify-between gap-3 px-2">
-        <p className="text-xs font-semibold tracking-wide text-accent uppercase">
-          {t().workout.superset.heading(count)}
-        </p>
+        <p className="text-sm font-medium text-accent">{t().workout.superset.heading(count)}</p>
         <button
           type="button"
           disabled={busy}
@@ -1817,7 +1815,7 @@ function SetRow({
         <p className="mb-1 flex items-center gap-2">
           <span
             aria-hidden
-            className="rounded-control bg-accent px-1.5 text-xs font-bold text-on-accent"
+            className="rounded-control bg-accent px-1.5 text-xs font-semibold text-on-accent"
           >
             {line.badge}
           </span>
@@ -2164,7 +2162,7 @@ function RecordBar({ line }: { readonly line: RecordLine }) {
       <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
         <span
           aria-hidden
-          className="shrink-0 rounded-control border border-current px-2 py-0.5 text-xs font-bold"
+          className="shrink-0 rounded-control border border-current px-2 py-0.5 text-xs font-semibold"
         >
           {line.badge}
         </span>

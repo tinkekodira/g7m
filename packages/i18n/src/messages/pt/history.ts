@@ -136,7 +136,7 @@ export const history: Messages['history'] = {
       reps: (n: number) => `${String(n)} ${n === 1 ? 'rep.' : 'reps.'}`,
     },
     earned: 'Conquistado nesta sessão',
-    levelUp: 'Subiu de nível!',
+    levelUp: 'Subiu de nível',
     levels: (before: number, after: number) => `Nível ${String(before)} → Nível ${String(after)}`,
   },
   levelUp: {
