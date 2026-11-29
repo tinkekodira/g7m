@@ -137,7 +137,7 @@ test('recap pages show session-only muscles, bounded weight history and accessib
   await expect(page.getByRole('heading', { name: 'Workout saved', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: /^(Done|Continue)$/, exact: true })).toHaveCount(1);
   const level = page.locator('.recap-level');
-  await expect(level).toContainText('Level up!');
+  await expect(level).toContainText('Level up');
   await expect(level).toHaveCSS('animation-name', 'recap-level-up');
   await expect(level).toHaveCSS('opacity', '1');
   await page.screenshot({ path: info.outputPath('level-up.png') });
@@ -253,7 +253,7 @@ test('recap pages show session-only muscles, bounded weight history and accessib
         ).toHaveAttribute('aria-pressed', 'true');
       }
       await page.goto(`/#/progress/session/${sessions[1]!}`);
-      await expect(level).toContainText('Level up!');
+      await expect(level).toContainText('Level up');
       if (height === 844)
         await page.locator('.recap-screen').evaluate((el: HTMLElement) => {
           el.style.paddingTop = '47px';

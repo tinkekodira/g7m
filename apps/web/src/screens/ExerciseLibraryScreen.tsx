@@ -579,7 +579,7 @@ function ExerciseRow({
         {picked !== null ? (
           <span
             aria-hidden
-            className="numeric ml-auto flex size-8 shrink-0 items-center justify-center justify-self-end rounded-full bg-accent text-sm font-bold text-on-accent"
+            className="numeric ml-auto flex size-8 shrink-0 items-center justify-center justify-self-end rounded-full bg-accent text-sm font-semibold text-on-accent"
           >
             {picked}
           </span>

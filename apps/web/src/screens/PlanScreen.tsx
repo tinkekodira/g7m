@@ -154,7 +154,7 @@ export function PlanScreen() {
           </section>
 
           <section className="rounded-card bg-accent px-4 py-3 text-on-accent">
-            <p className="text-xs uppercase opacity-80">{FOCUS_LABELS[plan.focus]}</p>
+            <p className="text-sm opacity-80">{FOCUS_LABELS[plan.focus]}</p>
             <p className="text-xl font-semibold">
               {chosen.length} exercises · {totalSets(chosen)} working sets
             </p>
@@ -189,7 +189,7 @@ export function PlanScreen() {
                   aria-label={t().profile.plan.superset}
                   className="flex flex-col gap-3 rounded-card border-l-4 border-subtle pl-2"
                 >
-                  <p className="px-2 text-xs font-semibold tracking-wide text-accent uppercase">
+                  <p className="px-2 text-sm font-medium text-accent">
                     {t().profile.plan.supersetRest}
                   </p>
                   <ol className="flex flex-col gap-3">{unit.members.map(row)}</ol>

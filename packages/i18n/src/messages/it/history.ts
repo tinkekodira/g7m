@@ -137,7 +137,7 @@ export const history: Messages['history'] = {
       reps: (n: number) => `${String(n)} ${n === 1 ? 'rip.' : 'rip.'}`,
     },
     earned: 'Ottenuti in questa sessione',
-    levelUp: 'Livello superiore!',
+    levelUp: 'Livello superiore',
     levels: (before: number, after: number) =>
       `Livello ${String(before)} → Livello ${String(after)}`,
   },

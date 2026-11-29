@@ -130,7 +130,7 @@ function ResultWatcher() {
         />
         <h2
           id="challenge-result-heading"
-          className={`mt-4 text-center text-3xl font-bold break-words text-balance ${card.outcome === 'win' ? 'challenge-gold' : 'text-primary'}`}
+          className={`mt-4 text-center text-3xl font-semibold break-words text-balance ${card.outcome === 'win' ? 'challenge-gold' : 'text-primary'}`}
         >
           {card.verdict}
         </h2>
@@ -146,7 +146,7 @@ function ResultWatcher() {
               <div key={i} className="min-w-0 text-center">
                 <dt className="break-words text-sm text-secondary">{side.name}</dt>
                 <dd
-                  className={`numeric mt-1 break-words text-3xl font-bold ${side.leading && card.outcome === 'win' ? 'challenge-gold' : 'text-primary'}`}
+                  className={`numeric mt-1 break-words text-3xl font-semibold ${side.leading && card.outcome === 'win' ? 'challenge-gold' : 'text-primary'}`}
                 >
                   {side.score}
                 </dd>

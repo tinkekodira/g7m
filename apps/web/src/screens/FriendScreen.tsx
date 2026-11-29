@@ -148,7 +148,7 @@ function FriendPage({
         <div className="flex items-center gap-4">
           <Avatar name={detail.name} size="lg" tint />
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-bold text-primary">{name}</h1>
+            <h1 className="truncate text-2xl font-semibold text-primary">{name}</h1>
             <PresenceLine presence={describePresence(detail.training.lastActiveAt, now)} />
           </div>
         </div>

@@ -167,9 +167,7 @@ export function SessionBody({
             aria-label={t().history.body.superset}
             className="flex flex-col gap-3 rounded-card border-l-4 border-subtle pl-2"
           >
-            <p className="px-2 text-xs font-semibold tracking-wide text-accent uppercase">
-              {t().history.body.superset}
-            </p>
+            <p className="px-2 text-sm font-medium text-accent">{t().history.body.superset}</p>
             {unit.members.map((block) => (
               <ExerciseSection
                 key={block.entry.id}

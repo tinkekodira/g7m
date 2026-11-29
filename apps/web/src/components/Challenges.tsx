@@ -81,7 +81,7 @@ export function ChallengeCard({
           />
           <p
             className={cx(
-              'min-w-0 text-2xl leading-tight font-bold break-words text-balance',
+              'min-w-0 text-2xl leading-tight font-semibold break-words text-balance',
               card.outcome === 'win' ? 'challenge-gold' : 'text-primary',
             )}
           >
@@ -125,7 +125,7 @@ export function ChallengeCard({
               </dt>
               <dd
                 className={cx(
-                  'numeric break-words font-bold',
+                  'numeric break-words font-semibold',
                   card.phase === 'finished' ? 'mt-1 text-3xl leading-tight' : 'text-base',
                   side.leading
                     ? card.outcome === 'win'

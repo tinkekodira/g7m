@@ -137,7 +137,7 @@ export const history = {
       reps: (n: number) => `${String(n)} ${n === 1 ? 'rep' : 'reps'}`,
     },
     earned: 'Earned this session',
-    levelUp: 'Level up!',
+    levelUp: 'Level up',
     levels: (before: number, after: number) => `Level ${String(before)} → Level ${String(after)}`,
   },
   levelUp: {
