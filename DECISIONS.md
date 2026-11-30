@@ -10710,5 +10710,43 @@ network latency and 3,000 logged sets: 1.26 s to the list on the first visit,
 Seen while measuring, and left for its own change: each sync re-runs every
 mounted local query (`useCatalogue`), so three syncs in quick succession started
 three overlapping reads of the whole history.
+## ADR-0199 — The 3D body: built once, loaded early, its shadow drawn once
+
+**Status:** accepted · **Date:** 2026-11-30 · **Amends:** ADR-0078
+
+On an iPhone the body was slow to appear and heavy to turn. Measured on a
+production build with the CPU slowed four times, and profiled before anything
+was changed, three costs stood out. None of the fixes changes what is drawn.
+
+- **The shadow under the feet is drawn once, not every frame.** drei's
+  `ContactShadows` renders the whole scene again from below and blurs it four
+  times, and by default does so on every frame. Turning the body therefore drew
+  it twice per frame. The body never moves relative to the floor, so
+  `frames={1}`: per frame of a turn, 125 draw calls and 212,000 triangles
+  became 71 and 120,000, and the same drag drew about 30% more frames. drei's
+  frame count restarts whenever the component renders, which is when the shape
+  can change (generated → sculpted, male ↔ female). A restored WebGL context
+  (iOS drops it in the background) also redraws it.
+- **The generated body is built once per page, and only where it is drawn.**
+  `placeholderBodyParts()` and `bodyForms()` sweep every muscle along its curve,
+  and were the costliest JavaScript in a first open (about 570 ms at 4×).
+  Learn, Profile, an exercise's page and the recap each built their own on every
+  visit, even with the sculpted body loaded and the generated one never shown.
+  Both are now cached in the package and typed read-only. Learn and Profile do
+  not ask for the generated body while the sculpted one is still being found,
+  and the viewer does not build the bones a closed skin never draws. After the
+  change that cost is about 1 ms.
+- **The body is loaded in the background.** `useWarmBody` reads the profile once,
+  4 s after the app is up and then at an idle moment, and calls `preloadBody`:
+  the viewer's 920 KB chunk, the manifest and this lifter's model, parsed into
+  the cache `useSculptedBody` already reads. The screen that opens next draws on
+  its first render. It runs after ADR-0078's tab warm-up, not alongside it, and
+  imports `anatomy-model` dynamically so the entry stays inside its budget.
+  With no profile on the phone yet it warms only the code.
+
+Left alone, on purpose: the 2048² muscle map (its upload is now the largest
+single cost of an open, but a smaller one blurs the muscle outlines) and the
+model's file format (read from the app bundle on a phone, so compression would
+save install size rather than time).
 
 No migration and no sync-rule change.

@@ -1,7 +1,7 @@
 import { formatDate, t } from '@g7m/i18n';
 import { Suspense, lazy, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { heatRampFor, placeholderBodyParts } from '@g7m/anatomy';
+import { heatRampFor, placeholderBodyParts, type BodyPart } from '@g7m/anatomy';
 import { toDisplayWeight, type Achievement, type UnitSystem } from '@g7m/core';
 import { cx } from '@g7m/ui';
 import { AchievementMedal } from './AchievementMedal.js';
@@ -45,6 +45,9 @@ const PODIUM = 3;
 
 /** Nothing is selected here — the figures are pictures, not controls. */
 const ignore = (): void => undefined;
+
+/** Nothing to draw yet: the body is still being chosen and loaded. */
+const NO_PARTS: readonly BodyPart[] = [];
 
 const VIEWS = [
   {
@@ -145,8 +148,9 @@ export function TrainingBodyCard({
   readonly children?: ReactNode;
 }) {
   const sculpted = useSculptedBody(body);
-  const generated = useMemo(() => placeholderBodyParts(), []);
-  const parts = sculpted.parts ?? generated;
+  // The generated body only when there is no sculpted one, and not while
+  // that is still being found out: nothing is drawn meanwhile (ADR-0199).
+  const parts = sculpted.parts ?? (sculpted.loading ? NO_PARTS : placeholderBodyParts());
   const stage = useStageColor();
 
   // The viewer colours only what the taxonomy lets it select — anything else

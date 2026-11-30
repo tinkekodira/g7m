@@ -61,10 +61,16 @@ export function lazyScreen<Name extends string>(
  * timeout is a blunter instrument but it is aiming at the same moment.
  */
 export function preloadWhenIdle(screens: readonly LazyScreen[], delayMs = 2_000): () => void {
-  const run = (): void => {
+  return whenIdle(() => {
     for (const screen of screens) screen.preload();
-  };
+  }, delayMs);
+}
 
+/**
+ * Run `run` at the first idle moment, or after `delayMs` where there is no
+ * idle callback. Returns a cancel.
+ */
+export function whenIdle(run: () => void, delayMs: number): () => void {
   const idle = globalThis.requestIdleCallback as typeof globalThis.requestIdleCallback | undefined;
   if (typeof idle === 'function') {
     const handle = idle(run, { timeout: delayMs * 2 });

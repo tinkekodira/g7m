@@ -20,6 +20,7 @@ import { usePresence } from './lib/friends/use-presence.js';
 import { switchLanguage, useLanguageStore } from './lib/language.js';
 import { useWorkoutPresence } from './lib/friends/use-workout-presence.js';
 import { usePublicPage } from './lib/public-pages.js';
+import { useWarmBody } from './lib/use-warm-body.js';
 
 /**
  * Every screen but Home, in a file of its own. ADR-0078.
@@ -357,6 +358,9 @@ function AppRoutes() {
   // The other tabs and the workout, fetched during the first quiet moment so
   // that the bar at the bottom stays as instant as it looks. ADR-0078.
   useEffect(() => preloadWhenIdle(WARM), []);
+  // And the 3D body, a little later, so its first screen draws at once.
+  // ADR-0199.
+  useWarmBody();
   // "Online now" for friends: the app saying it is open, every few minutes
   // at most. ADR-0105.
   usePresence();

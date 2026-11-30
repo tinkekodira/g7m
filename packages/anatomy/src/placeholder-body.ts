@@ -101,7 +101,29 @@ const BAND_GAP = 0.055;
  * Paired muscles are declared once in the atlas and mirrored here, which is
  * the only way a body does not end up with two left biceps.
  */
-export function placeholderBodyParts(): BodyPart[] {
+export function placeholderBodyParts(): readonly BodyPart[] {
+  generatedParts ??= buildPlaceholderBodyParts();
+  return generatedParts;
+}
+
+/**
+ * Built once per page, not once per screen. ADR-0199.
+ *
+ * The generated body is the same every time — nothing goes in, and the atlas
+ * is a constant — but building it is the most expensive JavaScript on the way
+ * to a first frame: every muscle swept along its curve, fascicle by fascicle.
+ * Learn, Profile, an exercise's page and the workout recap each built their
+ * own on every visit, and did so even with the sculpted body already loaded,
+ * so the result was thrown away unseen. A phone profile put it at over half a
+ * second of a first open.
+ *
+ * Shared is safe because nothing writes to it: the viewer copies the arrays
+ * into its own GPU buffers, and the types say read-only.
+ */
+let generatedParts: readonly BodyPart[] | null = null;
+let generatedForms: readonly BodyForm[] | null = null;
+
+function buildPlaceholderBodyParts(): BodyPart[] {
   const parts: BodyPart[] = [];
 
   for (const spec of MUSCLES) {
@@ -139,7 +161,12 @@ export function placeholderBodyParts(): BodyPart[] {
 }
 
 /** The head, hands, feet and the bulk the muscles are laid over. */
-export function bodyForms(): BodyForm[] {
+export function bodyForms(): readonly BodyForm[] {
+  generatedForms ??= buildBodyForms();
+  return generatedForms;
+}
+
+function buildBodyForms(): BodyForm[] {
   const forms: BodyForm[] = [];
 
   for (const spec of FORMS) {
