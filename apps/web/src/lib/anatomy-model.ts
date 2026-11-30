@@ -202,6 +202,28 @@ function loadOnce(body: BodyKind): Promise<readonly BodyPart[] | null> {
 }
 
 /**
+ * Get the 3D viewer's code and this lifter's body into memory before a screen
+ * asks for them.
+ *
+ * The first open of anything with the body on it paid for three things in a
+ * row: the 920 KB chunk that carries three.js, the model's file, and parsing
+ * megabytes of geometry out of it. None of it depends on the screen, so it can
+ * be done while the person is still looking at Home, and the screen then finds
+ * it in `settled` and draws on its first render (ADR-0199).
+ *
+ * The chunk is asked for on its own as well, because a build without a model
+ * never reaches the import inside `partsAt` and still needs the viewer for the
+ * generated body. A null body — no profile on this phone yet — warms only the
+ * code, rather than guessing a body that may be the wrong one. Failures are
+ * left to the screen that opens later: `loadOnce` already turns them into the
+ * generated body and tries again next time.
+ */
+export function preloadBody(body: BodyKind | null): void {
+  void import('@g7m/anatomy').catch(() => undefined);
+  if (body !== null) void loadOnce(body);
+}
+
+/**
  * The sculpted body to draw.
  *
  * `null` means the body is not known yet — the profile that says which is

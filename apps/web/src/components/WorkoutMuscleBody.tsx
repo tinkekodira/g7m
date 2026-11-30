@@ -19,7 +19,6 @@ export function WorkoutMuscleBody({
   readonly muscles: readonly { readonly slug: string; readonly commonName: string }[];
 }) {
   const sculpted = useSculptedBody(bodyFor(sex));
-  const generated = useMemo(() => placeholderBodyParts(), []);
   const slugs = useMemo(() => muscles.map((m) => m.slug), [muscles]);
   const intensity = useMemo(() => new Map(slugs.map((slug) => [slug, 1])), [slugs]);
   const stage = useStageColor();
@@ -37,7 +36,7 @@ export function WorkoutMuscleBody({
             <Suspense fallback={<Placeholder />}>
               <AnatomyViewer
                 className="recap-body"
-                parts={sculpted.parts ?? generated}
+                parts={sculpted.parts ?? placeholderBodyParts()}
                 closedSurface={sculpted.parts !== null}
                 selectableSlugs={slugs}
                 selectedSlug={null}
