@@ -10682,3 +10682,33 @@ This entry also restores ADR-0195, which the merge of #247 dropped, and puts
 ADR-0195..0197 back in order.
 
 No migration and no sync-rule change.
+
+## ADR-0200 — Friends opens on what it last showed, and asks the server sooner
+
+**Status:** accepted · **Date:** 2026-11-30
+
+Friends was slow on an iPhone, and slower on a second visit than on the
+first. Measured on a production build with the CPU slowed four times, 150 ms of
+network latency and 3,000 logged sets: 1.26 s to the list on the first visit,
+1.66 s on a revisit.
+
+- **Answers are kept for the next visit.** `useRemote` and `useMySide` kept
+  their results in the screen, so leaving the tab threw them away and every
+  visit began with a skeleton and a full round trip. Both now open on the last
+  answer and fetch again behind it. That answer is in memory only, never in
+  storage, so it is gone when the app closes (ADR-0105). It is keyed by account
+  as well as by question, so a different account on the same phone never sees
+  it. A revisit went from 1.66 s to 0.39 s.
+- **The server is asked before your history is read.** The screen fetches
+  nothing until it knows you have a display name. That was learnt from
+  `useMySide`, which reads every set you have logged and the whole catalogue, so
+  the three requests waited behind it (they started 720 ms after the tap). A
+  one-row profile read, declared first so its query is queued first, now
+  decides it, and the requests go out at once alongside the history read.
+  `displayNameOf` keeps the two reads to one rule.
+
+Seen while measuring, and left for its own change: each sync re-runs every
+mounted local query (`useCatalogue`), so three syncs in quick succession started
+three overlapping reads of the whole history.
+
+No migration and no sync-rule change.

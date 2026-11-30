@@ -17,6 +17,7 @@ import {
 import { ChallengeList } from '../components/Challenges.js';
 import { AddFriendIcon, ChevronRightIcon } from '../components/icons.js';
 import { useOnline } from '../lib/use-online.js';
+import { useCatalogue } from '../lib/db/use-catalogue.js';
 import {
   answerFriendRequest,
   fetchChallenges,
@@ -29,6 +30,7 @@ import {
   type WorkoutPresence,
 } from '../lib/friends/api.js';
 import {
+  displayNameOf,
   useChallengeCards,
   useMySide,
   useRemote,
@@ -79,12 +81,22 @@ function subTab(value: string | null): SubTab {
 
 export function FriendsScreen() {
   const online = useOnline();
+  /**
+   * Just the name, read first. ADR-0200.
+   *
+   * Nothing is asked of the server until it is known you have a name, and that
+   * used to be learnt from `useMySide` — every set you have logged and the
+   * whole catalogue — so the round trip waited behind all of it. Declared
+   * before `useMySide` so its read is queued ahead of that one.
+   */
+  const me = useCatalogue('friends-me', (repositories) => repositories.profile.current());
   const mine = useMySide();
   const [params, setParams] = useSearchParams();
   const tab = subTab(params.get('tab'));
   const [adding, setAdding] = useState(false);
 
-  const named = mine.data?.displayName != null;
+  const named =
+    mine.data !== null ? mine.data.displayName !== null : displayNameOf(me.data) !== null;
   const overview = useRemote('friends-overview', online && named, fetchOverview);
   const presence = useRemote(
     `friends-workout-presence:${tab}`,

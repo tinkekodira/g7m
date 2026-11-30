@@ -23,6 +23,7 @@ import {
   type UnitSystem,
   type WeekStart,
 } from '@g7m/core';
+import { useAuthStore } from '../../auth/auth-store.js';
 import { useCatalogue, type QueryState } from '../db/use-catalogue.js';
 import type { Movers } from '../../screens/friends-view.js';
 import { challengeCards } from '../../screens/challenges-view.js';
@@ -33,26 +34,56 @@ export interface RemoteState<T> extends QueryState<T> {
 }
 
 /**
+ * The last answer to each question, for the next screen that asks it. ADR-0200.
+ *
+ * Every friend screen used to open on a skeleton, every time: the answers were
+ * kept in the screen, and leaving the tab threw them away. Going back to Friends
+ * meant the same spinner and the same round trip as the first visit. Now a
+ * screen opens on what it was last shown and asks again behind it, the way
+ * every other app's lists behave.
+ *
+ * Memory only, never storage: it is gone when the app is closed, so nothing of
+ * a friend's outlives the session it was fetched in (ADR-0105). Keyed by the
+ * account as well as the question, so somebody signing in after you on the
+ * same phone is never shown your friends — their keys are different ones.
+ */
+const remembered = new Map<string, unknown>();
+const rememberedSides = new Map<string, MySide>();
+
+/**
  * Run `fetch` while `enabled`, again whenever `key` changes or `reload` is
  * called. Keeps showing the last answer while a reload is in flight, so
- * accepting a request does not blank the screen behind it.
+ * accepting a request does not blank the screen behind it — including the
+ * last answer a previous visit got, which a screen opens on (ADR-0200).
  */
 export function useRemote<T>(
   key: string,
   enabled: boolean,
   fetch: () => Promise<T>,
 ): RemoteState<T> {
-  const [state, setState] = useState<QueryState<T>>({ data: null, error: null, loading: true });
+  const userId = useAuthStore((s) => s.session?.user.id ?? '');
+  const kept = `${userId}\n${key}`;
+  const [state, setState] = useState<QueryState<T>>(() => {
+    const last = enabled ? (remembered.get(kept) as T | undefined) : undefined;
+    return last === undefined
+      ? { data: null, error: null, loading: true }
+      : { data: last, error: null, loading: false };
+  });
   const [round, setRound] = useState(0);
   const fetchRef = useRef(fetch);
   fetchRef.current = fetch;
+  const keptRef = useRef(kept);
+  keptRef.current = kept;
 
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
+    // Taken now: a reply that lands after the key changed belongs to the old one.
+    const into = keptRef.current;
     setState((previous) => ({ ...previous, loading: previous.data === null }));
     fetchRef.current().then(
       (data) => {
+        remembered.set(into, data);
         if (!cancelled) setState({ data, error: null, loading: false });
       },
       (cause: unknown) => {
@@ -99,7 +130,37 @@ export interface MySide {
   readonly slugs: ReadonlyMap<string, string>;
 }
 
+/** The name friends see, or null if there is none to show them yet. */
+export function displayNameOf(
+  profile: { readonly displayName?: string | null } | null | undefined,
+): string | null {
+  const name = profile?.displayName?.trim() ?? '';
+  return name === '' ? null : name;
+}
+
+/**
+ * Yours, as last read, until this visit's read arrives. ADR-0200.
+ *
+ * Reading it means every set you have logged and the whole catalogue, which on
+ * a phone with months of training is the slow half of opening Friends — and
+ * every friend card waits for it, because each compares their lifts with yours.
+ * The last answer is a moment out of date at worst, and is replaced as soon as
+ * the new one is in.
+ */
 export function useMySide(): QueryState<MySide> {
+  const userId = useAuthStore((s) => s.session?.user.id ?? '');
+  const live = useLiveMySide();
+  if (live.data !== null) {
+    rememberedSides.set(userId, live.data);
+    return live;
+  }
+  const last = rememberedSides.get(userId);
+  return last !== undefined && live.error === null
+    ? { data: last, error: null, loading: false }
+    : live;
+}
+
+function useLiveMySide(): QueryState<MySide> {
   return useCatalogue('friends-my-side', async (repositories) => {
     const [profile, sets, ids, movers, exercises] = await Promise.all([
       repositories.profile.current(),
@@ -110,10 +171,9 @@ export function useMySide(): QueryState<MySide> {
     ]);
 
     const bests = bestLiftsByExercise(sets);
-    const name = profile?.displayName?.trim() ?? '';
     return {
       hasProfile: profile !== null,
-      displayName: name === '' ? null : name,
+      displayName: displayNameOf(profile),
       unitSystem: profile?.unitSystem ?? 'metric',
       weekStartsOn: (profile?.weekStartsOn ?? DEFAULT_WEEK_START) as WeekStart,
       bodyweightKg: profile?.bodyweightKg ?? null,
