@@ -1,11 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, OrbitControls } from '@react-three/drei';
 import { BufferAttribute, BufferGeometry, Color, type Material, type Mesh } from 'three';
 import type { MeshData } from './geometry/tube.js';
-import { bodyForms, type BodyPart } from './placeholder-body.js';
+import { bodyForms, type BodyForm, type BodyPart } from './placeholder-body.js';
 import { PALETTE, heatColour } from './palette.js';
 import { createRegionMaterial, type RegionLook, type RegionMap } from './region-map.js';
+
+const NO_FORMS: readonly BodyForm[] = [];
 
 /** How strongly a selected muscle glows in its own colour. */
 const SELECTED_GLOW = 0.42;
@@ -106,7 +108,8 @@ export function AnatomyViewer({
   className,
 }: AnatomyViewerProps) {
   const selectable = useMemo(() => new Set(selectableSlugs), [selectableSlugs]);
-  const forms = useMemo(() => bodyForms(), []);
+  // Not even built for a closed skin, which never draws them (below).
+  const forms = closedSurface ? NO_FORMS : bodyForms();
   const [shaderFailed, setShaderFailed] = useState(false);
 
   // A sculpted body built with a region map is coloured from the map, so its
@@ -265,15 +268,7 @@ export function AnatomyViewer({
         {/* Grounds the figure. Without it a body floats in a void, and the
             eye reads floating as "unfinished" long before it reads it as
             "no floor". */}
-        <ContactShadows
-          position={[0, 0.001, 0]}
-          scale={2.4}
-          blur={2.6}
-          opacity={0.55}
-          far={1.2}
-          resolution={512}
-          color="#000000"
-        />
+        <GroundShadow />
 
         {interactive ? (
           <OrbitControls
@@ -402,6 +397,60 @@ function GeneratedMesh({
  * no longer theirs — the map decides it per pixel, and a highlight's smooth
  * edge crosses into its neighbour's triangles.
  */
+/**
+ * The soft shadow under the feet, drawn once rather than every frame.
+ *
+ * drei's `ContactShadows` draws it by rendering the whole scene again from
+ * below and blurring the result four times. Left at its default it does that
+ * on every frame, so turning the figure drew all 120,000 triangles twice per
+ * frame — once for the picture and once for a shadow that had not changed.
+ * Nothing that moves here moves the shadow: the camera orbits, but the body
+ * stands still on the floor, and a recolour does not reach a depth pass.
+ * ADR-0199.
+ *
+ * `frames={1}` draws it on the first frame. drei counts those frames in a
+ * variable that starts again whenever the component renders, so it is drawn
+ * again whenever the viewer renders — which is exactly when the shape can
+ * change: the generated body swapped for the sculpted one, or male for female.
+ *
+ * The one other way to lose it is the GPU dropping the WebGL context, which iOS
+ * does to a page in the background under memory pressure. three restores the
+ * scene, but the shadow's texture comes back empty and nothing would draw it
+ * again, so the restore is treated as a reason to render.
+ */
+function GroundShadow() {
+  const canvas = useThree((state) => state.gl.domElement);
+  const invalidate = useThree((state) => state.invalidate);
+  const [restores, restored] = useReducer((count: number) => count + 1, 0);
+
+  useEffect(() => {
+    canvas.addEventListener('webglcontextrestored', restored);
+    return () => {
+      canvas.removeEventListener('webglcontextrestored', restored);
+    };
+  }, [canvas]);
+
+  // After the render that reset drei's count, not in the listener: a frame
+  // that ran before it would still see the shadow as drawn. The canvas only
+  // draws on demand, so without asking nothing would run at all.
+  useEffect(() => {
+    if (restores > 0) invalidate();
+  }, [restores, invalidate]);
+
+  return (
+    <ContactShadows
+      frames={1}
+      position={[0, 0.001, 0]}
+      scale={2.4}
+      blur={2.6}
+      opacity={0.55}
+      far={1.2}
+      resolution={512}
+      color="#000000"
+    />
+  );
+}
+
 function RegionBody({
   map,
   looks,

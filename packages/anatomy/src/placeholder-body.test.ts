@@ -11,6 +11,21 @@ import { parseMuscleNode } from './node-names.js';
 const parts = placeholderBodyParts();
 const forms = bodyForms();
 
+/**
+ * Built once per page. Four screens draw the generated body, and each used to
+ * build its own on every visit — the costliest JavaScript in a first open
+ * (ADR-0199).
+ */
+describe('the generated body is built once', () => {
+  it('hands every caller the same parts', () => {
+    expect(placeholderBodyParts()).toBe(parts);
+  });
+
+  it('hands every caller the same forms', () => {
+    expect(bodyForms()).toBe(forms);
+  });
+});
+
 interface Bounds {
   readonly min: readonly [number, number, number];
   readonly max: readonly [number, number, number];

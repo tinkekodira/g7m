@@ -10,7 +10,6 @@ const ignore = () => undefined;
 /** Static views leave scrolling in the user's hands and render on demand. */
 export default function ExerciseMusclePreview({ sex, muscles }: ExerciseMuscleBodyProps) {
   const sculpted = useSculptedBody(bodyFor(sex));
-  const generated = useMemo(() => placeholderBodyParts(), []);
   const stage = useStageColor();
   const intensity = useMemo(
     () => new Map(muscles.map((muscle) => [muscle.slug, muscle.share])),
@@ -27,7 +26,7 @@ export default function ExerciseMusclePreview({ sex, muscles }: ExerciseMuscleBo
         <figure key={view} aria-hidden className="min-w-0">
           <AnatomyViewer
             className="h-44 w-full"
-            parts={sculpted.parts ?? generated}
+            parts={sculpted.parts ?? placeholderBodyParts()}
             closedSurface={sculpted.parts !== null}
             selectableSlugs={slugs}
             selectedSlug={null}

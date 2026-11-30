@@ -3,7 +3,12 @@ import { Suspense, lazy, useMemo, useState } from 'react';
 import { BodySkeleton, ExerciseRowsSkeleton } from '../components/ContentSkeletons.js';
 import { LoadingScope } from '../components/LoadingScope.js';
 import { Link, useSearchParams } from 'react-router';
-import { checkModelContract, placeholderBodyParts, type AnatomyMode } from '@g7m/anatomy';
+import {
+  checkModelContract,
+  placeholderBodyParts,
+  type AnatomyMode,
+  type BodyPart,
+} from '@g7m/anatomy';
 import { useSculptedBody } from '../lib/anatomy-model.js';
 import { useProfileBody } from '../lib/db/use-profile-body.js';
 import { FavouriteMark } from '../components/Favourite.js';
@@ -44,6 +49,9 @@ interface MuscleDetail {
   readonly favourites: ReadonlySet<string>;
 }
 
+/** Nothing to draw yet: the body is still being chosen and loaded. */
+const NO_PARTS: readonly BodyPart[] = [];
+
 export function LearnScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   // `?view=heatmap` opens on the trained body: the way Home's muscle card
@@ -54,13 +62,15 @@ export function LearnScreen() {
   );
   const now = useMemo(() => new Date(), []);
 
-  const generated = useMemo(() => placeholderBodyParts(), []);
   // The body that matches the profile, and nothing until the profile has said.
   const sculpted = useSculptedBody(useProfileBody());
 
   // Falls back without comment. Most checkouts have no model — it is licensed
   // and the repository is public — and the generated body is a complete one.
-  const parts = sculpted.parts ?? generated;
+  // Generated only then, and not while the answer is still coming: building
+  // it is not free, and the stage shows its own placeholder meanwhile
+  // (ADR-0199).
+  const parts = sculpted.parts ?? (sculpted.loading ? NO_PARTS : placeholderBodyParts());
 
   const taxonomy = useCatalogue('muscles', async (repositories) => {
     const [all, selectable] = await Promise.all([
@@ -79,7 +89,7 @@ export function LearnScreen() {
    * and both read as "the model is broken".
    */
   const report = useMemo(() => {
-    if (taxonomy.data === null) return null;
+    if (taxonomy.data === null || sculpted.loading) return null;
     return checkModelContract(
       {
         all: taxonomy.data.all.map((muscle) => muscle.slug),
@@ -91,7 +101,7 @@ export function LearnScreen() {
       // is missing — they are not offered.
       parts.map((part) => part.nodeName),
     );
-  }, [taxonomy.data, parts]);
+  }, [taxonomy.data, sculpted.loading, parts]);
 
   const detail = useCatalogue<MuscleDetail | null>(
     `muscle:${selected ?? ''}`,
