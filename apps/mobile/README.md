@@ -16,6 +16,7 @@ What the shell adds, beyond running the same bundle
 | `@capacitor/app` | Android's back gesture, and the URL a sign-in comes back on |
 | `@capacitor/browser` | The Google sign-in, in the system browser rather than in the app |
 | `@capacitor-community/keep-awake` | The screen stays on during a workout — the web API does not exist on iOS |
+| `@capgo/capacitor-social-login` | Sign in with Apple, Apple's own sheet. **iOS only**, and only its Apple provider ([ADR-0201](../../DECISIONS.md#adr-0201--sign-in-with-apple-native-on-ios-only)) |
 
 ## Prerequisites
 
@@ -116,6 +117,26 @@ which both native projects register. That URL has to be in Supabase's redirect
 allow-list (`supabase/config.toml` → `additional_redirect_urls`, and the same
 list in the dashboard) or Supabase quietly substitutes `site_url` and the app
 never hears back. Email and password need none of this.
+
+Sign in with Apple is iOS only and needs no redirect: Apple's own sheet hands
+the app an identity token, which goes straight to Supabase
+([ADR-0201](../../DECISIONS.md#adr-0201--sign-in-with-apple-native-on-ios-only)).
+What it does need, outside this repository:
+
+- **Apple Developer → Identifiers → `app.g7m.trainer`**: the Sign In with
+  Apple capability. `ios/App/App/App.entitlements` asks for it, and a profile
+  for an App ID without it will not sign the app.
+- **Supabase → Authentication → Providers → Apple**: enabled, with
+  `app.g7m.trainer` among its client IDs.
+
+Only a signed build can show the sheet. The unsigned IPA from CI ignores
+entitlements, and a free Apple ID (Sideloadly) cannot have the capability, so
+on those builds the button says sign-in did not work.
+
+Two things in `capacitor.config.ts` keep the plugin small: `SocialLogin.providers`
+switches off everything but Apple (its sync hook then removes the Google and
+Facebook SDKs from its pod), and `android.includePlugins` keeps it out of the
+Android project.
 
 ## The artwork
 

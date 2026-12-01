@@ -17,6 +17,7 @@ export const auth: Messages['auth'] = {
   sendResetLink: 'Link zum Zurücksetzen senden',
   backToSignIn: 'Zurück zur Anmeldung',
   or: 'oder',
+  apple: 'Mit Apple fortfahren',
   google: 'Weiter mit Google',
   forgot: 'Passwort vergessen?',
   newPassword: {
@@ -35,6 +36,8 @@ export const auth: Messages['auth'] = {
   notices: {
     confirm: 'Konto erstellt. Bestätige es über den Link in deiner E-Mail und melde dich dann an.',
     googleFailed: 'Die Anmeldeseite konnte nicht geöffnet werden.',
+    appleFailed:
+      'Die Anmeldung mit Apple hat nicht geklappt. Versuch es noch einmal oder melde dich anders an.',
     unsent: (count: number) =>
       `${String(count)} Änderungen haben den Server noch nicht erreicht, daher wurde auf diesem Gerät nichts gelöscht. Melde dich mit Verbindung wieder an, um sie zu speichern.`,
     resetSent:

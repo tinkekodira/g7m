@@ -43,7 +43,11 @@
 // ADR-0178: allow 9 KB for the shared gyms repository, the session's gym, the
 // per-gym comparison SQL and core lift keys, and the pin icon. The settings
 // panel, start-dialog chips, switcher sheet and gym filters are lazy chunks.
-export const ENTRY_BUDGET_BYTES = 794_000;
+// ADR-0201: allow 2 KB for the iOS Sign in with Apple button (Apple's logo is
+// drawn inline, so the sign-in screen never waits for it), the store's hand-off
+// and the platform check. The nonce, the native sheet and the name writes load
+// when the button is pressed; the plugin is a chunk of its own.
+export const ENTRY_BUDGET_BYTES = 796_000;
 
 /**
  * The module entry from a built `index.html`.

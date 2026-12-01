@@ -20,6 +20,7 @@
     "@capacitor/keyboard": "^8.0.6",
     "@capacitor/splash-screen": "^8.0.2",
     "@capacitor/status-bar": "^8.0.4",
+    "@capgo/capacitor-social-login": "8.7.13",
     "@g7m/anatomy": "workspace:*",
     "@g7m/core": "workspace:*",
     "@g7m/db": "workspace:*",

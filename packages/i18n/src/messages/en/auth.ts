@@ -15,6 +15,7 @@ export const auth = {
   sendResetLink: 'Send reset link',
   backToSignIn: 'Back to sign in',
   or: 'or',
+  apple: 'Continue with Apple',
   google: 'Continue with Google',
   forgot: 'Forgot your password?',
   newPassword: {
@@ -33,6 +34,7 @@ export const auth = {
   notices: {
     confirm: 'Account created. Check your email for a confirmation link, then sign in.',
     googleFailed: 'Could not open the sign-in page.',
+    appleFailed: 'Sign in with Apple did not work. Try again, or sign in another way.',
     unsent: (count: number) =>
       `${String(count)} changes had not reached the server, so nothing on this device was cleared. Sign back in with a connection to save them.`,
     resetSent: 'If that email has an account, a reset link is on its way. It expires in an hour.',

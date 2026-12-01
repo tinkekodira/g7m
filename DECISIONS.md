@@ -797,6 +797,9 @@ than by someone reading a table.
 
 ### Sign in with Apple is dropped from v1
 
+> **Superseded by [ADR-0201](#adr-0201--sign-in-with-apple-native-on-ios-only).**
+> The App Store is now the target, so the gate described below has been met.
+
 **Chosen:** email/password and Google. No Apple.
 
 **Rejected:** the brief's §11 "email/password plus Sign in with Apple and Google".
@@ -10751,3 +10754,156 @@ network latency and 3,000 logged sets: 1.26 s to the list on the first visit,
 Seen while measuring, and left for its own change: each sync re-runs every
 mounted local query (`useCatalogue`), so three syncs in quick succession started
 three overlapping reads of the whole history.
+
+## ADR-0201 — Sign in with Apple, native on iOS only
+
+**Status:** accepted · **Date:** 2026-12-02 · **Supersedes:** the Apple part of
+[ADR-0025](#adr-0025--auth-email-and-google-no-apple-and-a-trap-in-config-push)
+
+**Why now.** App Store Review Guideline 4.8 (Login Services): an app that signs
+people in with a third-party service such as Google must also offer an
+equivalent that limits what it collects, lets people keep their email private
+and does not track them. Sign in with Apple is the one reviewers accept.
+ADR-0025 dropped it because v1 was never going to the App Store; the iOS app
+now is, so offering Google without it would be rejected.
+
+**Native, and only in the iOS app.** The button appears when `platform.ts` says
+the shell is Capacitor on iOS (`showsAppleSignIn`), and it opens Apple's own
+sheet through `ASAuthorizationController`. Not the browser OAuth flow Google
+uses (ADR-0074): that needs a Services ID and a client secret, a JWT signed
+with an Apple key that expires every six months. The native token needs
+neither, and the sheet is what an iPhone user expects (Face ID, no password,
+no browser).
+
+**The web and Android keep email and Google, for now.** Guideline 4.8 is an
+App Store rule; Google Play and the web have no equivalent. The consequence,
+which is deliberate and has to be undone before Apple sign-in is added
+elsewhere:
+
+- **An account made with Sign in with Apple cannot sign in on Android or the
+  web yet.** There is no Apple button there.
+- If the person shared their real email with Apple, "Forgot your password?"
+  on the web or Android sets a password for the same account, and email and
+  password work from then on.
+- If they chose **Hide My Email**, the account's address is an Apple relay
+  address. Apple delivers mail to it only from sending domains registered in
+  the Apple Developer account, so the reset email does not arrive. Such an
+  account can only be used on an iPhone until Apple sign-in exists on the
+  other platforms, or the sender domain is registered with Apple.
+
+**The plugin: `@capgo/capacitor-social-login`, pinned at 8.7.13.** Both
+candidates were checked from their package metadata on 2026-12-02:
+
+| | `@capacitor-community/apple-sign-in` | `@capgo/capacitor-social-login` |
+| --- | --- | --- |
+| Latest | 7.1.0, 2025-10-02 | 9.0.0 (needs Capacitor 9); **8.7.13** on the 8 line, 2026-12-01 |
+| Built against | Capacitor 7 (devDependencies `^7`) | Capacitor 8 (`@capacitor/ios ^8`) |
+| Swift package | `capacitor-swift-pm` from 7.0.0, so below 8 | from 8.0.0 |
+| Pod floor | iOS 14 | iOS 15 |
+| Capacitor 8 | Accepted only by an open-ended peer range (`>=7`); no release made for it | Released for it |
+
+Both are under the app's iOS 17 floor (ADR-0075). The community plugin is
+smaller but has no Capacitor 8 release and no activity since October 2025, so
+capgo it is. Its cost is size: by default its pod pulls in the Google Sign-In
+and Facebook SDKs. Its own `capacitor:sync:before` hook rewrites its podspec
+from `plugins.SocialLogin.providers` in `capacitor.config.ts`, so Apple is the
+only provider switched on, and those SDKs never enter the app. The Facebook
+SDK in particular would contradict the privacy policy's "no tracking code".
+The pin is exact because that hook edits the package in `node_modules`, and a
+minor release that changes the hook would change the app's dependencies with
+it.
+
+It is kept out of the Android project entirely: `android.includePlugins` is
+every dependency in `apps/mobile/package.json` except the iOS-only ones, so a
+plugin added later still reaches Android without anyone maintaining a list.
+
+**The nonce flow.** `randomNonce()` draws 32 bytes from `crypto.getRandomValues`.
+Apple is given its SHA-256 (hex) and copies it into the identity token's
+`nonce` claim; Supabase is given the raw value by
+`signInWithIdToken({ provider: 'apple', token, nonce })`, hashes it and
+refuses a token whose claim differs. A token obtained any other way cannot be
+replayed here. `crypto.subtle` needs a secure context, which the iOS app's
+`capacitor://localhost` already is, because OPFS needs the same.
+
+**Closing the sheet is not an error.** The plugin rejects with the native
+error's localised description and no code. `isAppleCancel` reads the one part
+that is not translated, `AuthorizationError … 1001` (`canceled`), and the
+screen goes back to how it was, with nothing to read. Any other failure says
+"Sign in with Apple did not work".
+
+**The name, which Apple sends once.** Apple gives the name only on the first
+authorisation of this app by that Apple ID, and the identity token carries
+none, so the signup trigger that copies Google's name finds nothing. The store
+writes it twice, in parallel, and fails neither sign-in on it:
+
+- to `profiles.display_name`, only where that is still null, so an old Apple
+  name never overwrites one changed in the app;
+- to `user_metadata.full_name`, where Google's name already lives. This is the
+  record that **Apple** answered the name question, not the person.
+
+The welcome flow leaves the name question out (the count says nine, Back
+steps over it) when `nameFromApple` finds a name there **and** the profile
+holds one. Apple's review flags an app that asks a Sign in with Apple user for
+what Apple supplied. If the profile write was lost, the question is asked with
+Apple's name already in the box. An Apple user who shared no name is asked as
+anyone else is, and can step back to the answer they typed.
+
+**A new Apple account opens the welcome questions at once**, as a new email
+account does (`registeredUserId`). `isFirstSignIn` compares the account's
+`created_at` with `last_sign_in_at`, both stamped by the server, so the
+phone's clock plays no part. A wrong "yes" is harmless because the gate still
+prefers the synced profile; a wrong "no" means waiting for that sync, which is
+exactly what a new Google account does.
+
+**The button follows Apple's rules for a custom one**: the Apple logo and
+"Continue with Apple" in Apple's translation for each language, white on the
+dark theme and black on the light, the title in the system font, the same
+height and width as the Google button, and above it.
+
+**The iOS project, edited as text.** `App/App.entitlements` holds
+`com.apple.developer.applesignin = [Default]`, is in the App group, and is the
+App target's `CODE_SIGN_ENTITLEMENTS` for Debug and Release. The unsigned build
+in `native.yml` ignores entitlements, so a green build proves the plugin
+compiles and links, not that Apple sign-in works. Only a build signed with a
+profile whose App ID has the capability can show the sheet. A sideloaded build
+signed with a free Apple ID (ADR-0075) cannot have the capability, so there the
+button fails with Apple's `unknown` error (1000) and the app says sign-in did
+not work.
+
+**Supabase.** `[auth.external.apple]` is enabled with `client_id =
+"app.g7m.trainer"`, the bundle ID, which is the audience of a native identity
+token. No secret: only the browser flow uses one. The `env()` placeholder stays
+for that flow and nothing requires it. As with every provider (ADR-0025), set
+it in the dashboard, and read the diff before any `config push`.
+
+**Not done yet: revoking Apple's tokens when an account is deleted.** Apple
+asks apps that offer Sign in with Apple to revoke the user's tokens through
+its REST API when the account is deleted. `delete_my_account` (ADR-0065)
+deletes the user and everything they own in one transaction, but Apple's grant
+survives it: the app still appears under the person's Apple ID ("Sign in with
+Apple → apps using your Apple ID") until they remove it there. Doing it needs:
+
+1. a Sign in with Apple key (`.p8`) from the Apple Developer account, with its
+   key ID and the team ID;
+2. an Edge Function holding those as secrets that signs a client-secret JWT
+   (ES256) and calls Apple's `/auth/token` then `/auth/revoke`;
+3. a fresh `authorizationCode` at deletion time (Apple's codes last five
+   minutes), so deleting an Apple account would show Apple's sheet once more
+   to confirm it.
+
+This repository has no Edge Functions yet, and none of it can be tested
+without the key and a signed build, so it is its own change. Deleting an
+account removes the plugin's cached token and name from the phone
+(`forgetAppleSignIn`), which is the part the device can do.
+
+**Loaded when pressed.** The app's first load had 1.2 KB left in its budget.
+Only the button and two one-line checks (`apple-account.ts`) are in it. The
+nonce, the hashing, the cancel rule and the name writes (`apple-flow.ts`), the
+native call (`lib/native/apple-sign-in.ts`) and the plugin itself (51 KB) load
+when the button is pressed. A module is never split between chunks, which is
+why the two checks live in a file of their own. What is left, mostly Apple's
+logo drawn inline so the button never appears late, is 2.4 KB, and
+`ENTRY_BUDGET_BYTES` goes up by 2 KB to 796,000 for it.
+
+No migration and no sync-rule change. The privacy policy's Apple entry is
+updated from "coming" to what the app now receives.

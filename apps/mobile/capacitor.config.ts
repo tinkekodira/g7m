@@ -1,5 +1,24 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 import { KeyboardResize } from '@capacitor/keyboard';
+import manifest from './package.json';
+
+/**
+ * Plugins that exist for iOS alone and stay out of the Android project.
+ *
+ * Sign in with Apple is offered only in the iOS app (ADR-0201). Left in, the
+ * plugin would put Android Credential Manager, two activities and a permission
+ * into the Android app for a button Android never shows.
+ */
+const IOS_ONLY_PLUGINS = ['@capgo/capacitor-social-login'];
+
+/**
+ * Every dependency but those, so a plugin added to package.json reaches
+ * Android without anyone remembering a list. Capacitor ignores the names that
+ * are not plugins.
+ */
+const ANDROID_PLUGINS = Object.keys(manifest.dependencies).filter(
+  (name) => !IOS_ONLY_PLUGINS.includes(name),
+);
 
 /**
  * Capacitor shell config. Brief §4.1: this app stays thin — native
@@ -47,9 +66,28 @@ const config: CapacitorConfig = {
     Keyboard: {
       resize: KeyboardResize.Native,
     },
+
+    /**
+     * Apple's native sheet, and nothing else from this plugin (ADR-0201).
+     *
+     * Its sync hook reads this before `pod install` and takes the Google and
+     * Facebook SDKs out of its pod, so they never enter the app. Google
+     * sign-in keeps going through the system browser (ADR-0074); the Facebook
+     * SDK would bring tracking code the privacy policy says the app has none
+     * of.
+     */
+    SocialLogin: {
+      providers: {
+        apple: true,
+        google: false,
+        facebook: false,
+        twitter: false,
+      },
+    },
   },
 
   android: {
+    includePlugins: ANDROID_PLUGINS,
     backgroundColor: '#202429',
     // Brief §3: Android 12+ only, so no legacy WebView workarounds needed.
     allowMixedContent: false,

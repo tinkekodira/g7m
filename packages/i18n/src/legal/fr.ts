@@ -41,7 +41,7 @@ export const legal: LegalText = {
               {
                 term: 'Ton compte',
                 detail:
-                  'Ton adresse e-mail et, si tu en utilises un, ton mot de passe, stocké uniquement sous forme de hachage irréversible. Si tu continues avec Google, Google nous transmet ton adresse e-mail et l’identifiant de ton compte Google, et parfois ton nom et ta photo de profil, que l’application n’utilise pas. Nous conservons aussi la date de création du compte et celle de ta dernière connexion.',
+                  'Ton adresse e-mail et, si tu en utilises un, ton mot de passe, stocké uniquement sous forme de hachage irréversible. Si tu continues avec Google, Google nous transmet ton adresse e-mail et l’identifiant de ton compte Google, et parfois ton nom et ta photo de profil, que l’application n’utilise pas. Si tu continues avec Apple, Apple nous transmet ton adresse e-mail (ou une adresse relais privée si tu masques la tienne) et l’identifiant de ton compte Apple et, la première fois seulement, le nom que tu choisis de partager. Nous conservons aussi la date de création du compte et celle de ta dernière connexion.',
               },
               {
                 term: 'Ton profil',
@@ -147,7 +147,7 @@ export const legal: LegalText = {
               {
                 term: 'Apple',
                 detail:
-                  'La connexion avec Apple arrive bientôt. Si tu l’utilises, Apple nous transmet ton adresse e-mail (ou une adresse relais privée si tu choisis de masquer la tienne) et, si tu l’autorises, ton nom. Ton compte Apple relève de la politique de confidentialité d’Apple.',
+                  'Seulement si tu choisis « Continuer avec Apple », proposé par l’application iPhone : Apple confirme ton identité et nous transmet ton adresse e-mail (ou une adresse relais privée si tu choisis de masquer la tienne) et, la première fois seulement, le nom que tu choisis de partager, qui devient ton nom dans l’application. Ton compte Apple relève de la politique de confidentialité d’Apple.',
               },
             ],
           },

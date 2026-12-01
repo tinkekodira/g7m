@@ -50,6 +50,25 @@ html:has(.app-tour-dialog[open]) .rise {
   @apply mx-auto flex min-h-svh max-w-sm flex-col justify-center gap-4 px-5 pt-safe-top pb-safe-bottom;
 }
 
+/* Sign in with Apple in the colours Apple allows, not the app's: white on the
+   dark theme, black on the light one, the title in the system font. Only the
+   iOS app shows it. ADR-0201. */
+.apple-sign-in {
+  background-color: #fff;
+  color: #000;
+  font-family: -apple-system, system-ui, sans-serif;
+}
+:root[data-theme='light'] .apple-sign-in {
+  background-color: #000;
+  color: #fff;
+}
+.apple-sign-in:active:not(:disabled) {
+  opacity: 0.85;
+}
+.apple-sign-in:disabled {
+  opacity: 0.6;
+}
+
 /* Match the destination's header and card frames while its code loads. */
 .skeleton-screen:not(.skeleton-friends) h1 {
   font-size: 1.5rem;

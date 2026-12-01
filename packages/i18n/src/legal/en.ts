@@ -49,7 +49,7 @@ export const legal: LegalText = {
               {
                 term: 'Your account',
                 detail:
-                  'Your email address and, if you use one, your password — stored only as a one-way hash. If you continue with Google, Google tells us your email address and your Google account ID, and may also send your name and profile picture, which the app does not use. We also keep when the account was created and when you last signed in.',
+                  'Your email address and, if you use one, your password — stored only as a one-way hash. If you continue with Google, Google tells us your email address and your Google account ID, and may also send your name and profile picture, which the app does not use. If you continue with Apple, Apple tells us your email address — or a private relay address, if you hide yours — and your Apple account ID and, the first time only, the name you choose to share. We also keep when the account was created and when you last signed in.',
               },
               {
                 term: 'Your profile',
@@ -154,7 +154,7 @@ export const legal: LegalText = {
               {
                 term: 'Apple',
                 detail:
-                  'Sign in with Apple is coming. If you use it, Apple tells us your email address — or a private relay address, if you choose to hide yours — and, if you allow it, your name. Apple’s own privacy policy covers your Apple account.',
+                  'Only if you choose “Continue with Apple”, which the iPhone app offers: Apple confirms who you are and tells us your email address — or a private relay address, if you choose to hide yours — and, the first time only, the name you choose to share, which becomes your display name. Apple’s own privacy policy covers your Apple account.',
               },
             ],
           },

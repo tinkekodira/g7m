@@ -17,6 +17,7 @@ export const auth: Messages['auth'] = {
   sendResetLink: 'Enviar link',
   backToSignIn: 'Voltar para entrar',
   or: 'ou',
+  apple: 'Continuar com a Apple',
   google: 'Continuar com o Google',
   forgot: 'Esqueceu a senha?',
   newPassword: {
@@ -35,6 +36,7 @@ export const auth: Messages['auth'] = {
   notices: {
     confirm: 'Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.',
     googleFailed: 'Não foi possível abrir a página de login.',
+    appleFailed: 'Não foi possível entrar com a Apple. Tente de novo ou entre de outro jeito.',
     unsent: (count: number) =>
       `${String(count)} alterações ainda não tinham chegado ao servidor, então nada foi apagado deste dispositivo. Entre de novo com conexão para salvá-las.`,
     resetSent: 'Se esse e-mail tiver uma conta, o link já está a caminho. Ele expira em uma hora.',

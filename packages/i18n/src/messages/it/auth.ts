@@ -17,6 +17,7 @@ export const auth: Messages['auth'] = {
   sendResetLink: 'Invia il link',
   backToSignIn: 'Torna all’accesso',
   or: 'oppure',
+  apple: 'Continua con Apple',
   google: 'Continua con Google',
   forgot: 'Password dimenticata?',
   newPassword: {
@@ -35,6 +36,7 @@ export const auth: Messages['auth'] = {
   notices: {
     confirm: 'Account creato. Confermalo con il link ricevuto via email, poi accedi.',
     googleFailed: 'Impossibile aprire la pagina di accesso.',
+    appleFailed: 'L’accesso con Apple non è riuscito. Riprova o accedi in un altro modo.',
     unsent: (count: number) =>
       `${String(count)} modifiche non avevano ancora raggiunto il server, quindi su questo dispositivo non è stato cancellato nulla. Accedi di nuovo con una connessione per salvarle.`,
     resetSent: 'Se quell’email ha un account, il link è in arrivo. Scade tra un’ora.',

@@ -345,15 +345,17 @@ secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
 # Google issues refresh tokens only on the first consent unless we ask again.
 skip_nonce_check = false
 
-# Sign in with Apple is deliberately not configured. It needs a paid Apple
-# Developer account, and iOS cannot be built from a Windows machine regardless.
-# See DECISIONS.md ADR-0025. Note for later: Apple REQUIRES Sign in with Apple
-# on any App Store app that offers Google sign-in, so this must be revisited
-# before any public iOS release.
+# Sign in with Apple, native on iOS only. See DECISIONS.md ADR-0201.
+# The app sends the identity token from Apple's own sheet to
+# `signInWithIdToken`, and Supabase accepts it when its audience is listed in
+# `client_id`. For a native token the audience is the app's bundle ID. A web
+# or Android flow would add a Services ID here, comma-separated.
 [auth.external.apple]
-enabled = false
-client_id = ""
-# DO NOT commit your OAuth provider secret to git. Use environment variable substitution instead:
+enabled = true
+client_id = "app.g7m.trainer"
+# Only Apple's browser flow needs a secret (a JWT signed with an Apple key that
+# expires every six months). The native flow needs none, so this may stay
+# unset; keep it in supabase/.env, never in git, if that flow is ever added.
 secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
 # Overrides the default auth callback URL derived from auth.external_url.
 redirect_uri = ""

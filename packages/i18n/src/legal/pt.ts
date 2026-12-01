@@ -41,7 +41,7 @@ export const legal: LegalText = {
               {
                 term: 'Sua conta',
                 detail:
-                  'Seu e-mail e, se você usar uma, sua senha, guardada apenas como hash irreversível. Se você continuar com o Google, o Google nos informa seu e-mail e o ID da sua conta Google, e pode enviar também seu nome e foto de perfil, que o app não usa. Também guardamos quando a conta foi criada e quando você entrou pela última vez.',
+                  'Seu e-mail e, se você usar uma, sua senha, guardada apenas como hash irreversível. Se você continuar com o Google, o Google nos informa seu e-mail e o ID da sua conta Google, e pode enviar também seu nome e foto de perfil, que o app não usa. Se você continuar com a Apple, a Apple nos informa seu e-mail, ou um endereço de retransmissão privado se você ocultá-lo, e o ID da sua conta Apple e, só na primeira vez, o nome que você escolher compartilhar. Também guardamos quando a conta foi criada e quando você entrou pela última vez.',
               },
               {
                 term: 'Seu perfil',
@@ -146,7 +146,7 @@ export const legal: LegalText = {
               {
                 term: 'Apple',
                 detail:
-                  'O login com a Apple chega em breve. Se você usar, a Apple nos informa seu e-mail, ou um endereço de retransmissão privado se você escolher ocultá-lo, e, se você permitir, seu nome. Sua conta Apple segue a política de privacidade da própria Apple.',
+                  'Só se você escolher “Continuar com a Apple”, que o app para iPhone oferece: a Apple confirma quem você é e nos informa seu e-mail, ou um endereço de retransmissão privado se você escolher ocultá-lo, e, só na primeira vez, o nome que você escolher compartilhar, que vira seu nome no app. Sua conta Apple segue a política de privacidade da própria Apple.',
               },
             ],
           },
