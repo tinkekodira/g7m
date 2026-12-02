@@ -10907,3 +10907,50 @@ logo drawn inline so the button never appears late, is 2.4 KB, and
 
 No migration and no sync-rule change. The privacy policy's Apple entry is
 updated from "coming" to what the app now receives.
+
+## ADR-0202 — The tab bar steps aside for the keyboard, and nothing black around it
+
+**Status:** accepted · **Date:** 2026-12-02 · **Phase:** out of phase (fix) · **Amends:** ADR-0074, ADR-0137
+
+Seen in the iOS app built from this repo (not the home-screen web app), on
+an iPhone with iOS 26: typing a search on Add an exercise put the tab bar
+directly on top of the keyboard, over the results, and the keyboard's rounded
+corners and side margins showed black.
+
+**Why the app differs from Safari.** The Keyboard plugin runs with
+`resize: native`: the WebView itself shrinks to end where the keyboard
+begins, which is what keeps the set being typed above the keyboard without
+any work in the page. The tab bar is `fixed` to the bottom of that WebView,
+so it moved up with it. Safari never shrinks the page, so the keyboard just
+covers the bar there, which is why ADR-0137 never met this. Behind the
+shrunken WebView is the native window, and its default colour is black;
+iOS 26's keyboard is a rounded panel with a margin, and the window showed
+through around it.
+
+**The bar hides while the keyboard is up.** `listenForKeyboard` in the native
+shell listens for the plugin's `keyboardWillShow` and `keyboardWillHide` and
+sets `data-keyboard="open"` on the root element between them. The stylesheet
+hides `[data-tab-bar]` while it is set, and drops `--tab-bar-offset` so the
+update banner sits on the bottom edge instead of on a bar that is not there.
+Android pads its WebView for the keyboard too, so the same thing happens
+there. In a browser tab nothing listens.
+
+**The window behind the keyboard is the page's colour.** The plugin's
+`autoBackdropColor: 'dom'` reads the body's background each time the
+keyboard opens and paints the window with it, so the corners match the app
+in both themes. The `auto` mode would use `ios.backgroundColor`, which is the
+dark theme's colour only.
+
+**Not chosen: `resize: none`.** That keeps the WebView full height, so the
+page itself would show behind the keyboard's corners. But the plugin also
+turns off WKWebView's own keyboard handling, so a focused field low on the
+screen would no longer be scrolled above the keyboard and the bottom sheets'
+`useKeyboardInset` would read 0. Rebuilding that by hand for every field is
+a bigger, riskier change than the bug, and it could not be tried here without
+a Mac.
+
+**Tests:** `keyboard.test.ts` covers the listener: the mark goes on and off
+with the keyboard, on iOS and Android; stopping removes the listeners and the
+mark, including when they arrive after stopping; and nothing happens in a
+browser. The keyboard itself cannot be driven outside a phone, so the bar and
+the corners are left to be checked on one.
