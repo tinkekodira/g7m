@@ -27,8 +27,11 @@ import { LanguageChoices } from '../components/LanguagePicker.js';
 import { switchLanguage } from '../lib/language.js';
 import { TrainingGoalChoices } from '../components/TrainingGoalChoices.js';
 import { useCatalogue, useWrite } from '../lib/db/use-catalogue.js';
+import { useAuthStore } from '../auth/auth-store.js';
+import { nameFromApple } from '../auth/apple-sign-in.js';
 import {
   firstUnanswered,
+  isAnswered,
   isOptional,
   isUsableBirthDate,
   isUsableBodyweight,
@@ -36,6 +39,7 @@ import {
   previousStep,
   progressOf,
   readStep,
+  welcomeSteps,
   type OnboardingAnswers,
 } from './onboarding-steps.js';
 
@@ -91,6 +95,15 @@ export function WelcomeScreen() {
     workoutRecommendations: profile.data?.workoutRecommendations ?? null,
   };
 
+  /**
+   * The name question is left out when Apple has answered it (ADR-0201): Apple
+   * gave a name and the profile holds one. If only the first is true, the
+   * write to the profile was lost, and the question is asked with Apple's name
+   * already in the box.
+   */
+  const appleName = useAuthStore((s) => nameFromApple(s.session?.user));
+  const steps = welcomeSteps(appleName !== null && isAnswered('name', answers));
+
   // Answers in progress. The component stays mounted as the step changes, so
   // going back to a question still shows what was typed into it.
   const [name, setName] = useState<string | null>(null);
@@ -127,8 +140,8 @@ export function WelcomeScreen() {
   }
 
   const step = readStep(raw);
-  const { position, total } = progressOf(step);
-  const back = previousStep(step);
+  const { position, total } = progressOf(step, steps);
+  const back = previousStep(step, steps);
 
   // What is selected right now: this session's pick, or what is already on
   // file for somebody stepping back through the flow.
@@ -136,7 +149,7 @@ export function WelcomeScreen() {
   const chosenCountry = country === undefined ? answers.country : country;
   const error = problem ?? writeError ?? profile.error ?? metrics.error ?? goal.error;
   const selectedGoals = choices ?? goal.data?.selectedGoals ?? [];
-  const enteredName = name ?? answers.displayName ?? '';
+  const enteredName = name ?? answers.displayName ?? appleName ?? '';
   const enteredDob = dob ?? (answers.birthDate === null ? '' : toDateOnly(answers.birthDate));
   const enteredHeight =
     height ??
@@ -289,7 +302,7 @@ export function WelcomeScreen() {
    * name back at the start of it, months on.
    */
   async function go(): Promise<void> {
-    const next = nextStep(step);
+    const next = nextStep(step, steps);
     if (next !== null) {
       void navigate(`/welcome/${next}`);
       return;
@@ -533,7 +546,7 @@ export function WelcomeScreen() {
           <Button className="flex-1" type="submit" disabled={busy || loading}>
             {busy
               ? t().common.saving
-              : nextStep(step) === null
+              : nextStep(step, steps) === null
                 ? t().onboarding.finish
                 : t().common.continue}
           </Button>

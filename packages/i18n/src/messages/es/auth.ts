@@ -18,6 +18,7 @@ export const auth: Messages['auth'] = {
   sendResetLink: 'Enviar enlace',
   backToSignIn: 'Volver a iniciar sesión',
   or: 'o',
+  apple: 'Continuar con Apple',
   google: 'Continuar con Google',
   forgot: '¿Olvidaste tu contraseña?',
   newPassword: {
@@ -37,6 +38,7 @@ export const auth: Messages['auth'] = {
     confirm:
       'Cuenta creada. Revisa tu correo para confirmarla con el enlace y luego inicia sesión.',
     googleFailed: 'No se pudo abrir la página de inicio de sesión.',
+    appleFailed: 'No se pudo iniciar sesión con Apple. Inténtalo de nuevo o entra de otra forma.',
     unsent: (count: number) =>
       `${String(count)} cambios no habían llegado al servidor, así que no se borró nada de este dispositivo. Vuelve a iniciar sesión con conexión para guardarlos.`,
     resetSent: 'Si ese correo tiene una cuenta, el enlace ya va de camino. Caduca en una hora.',

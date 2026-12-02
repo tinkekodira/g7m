@@ -21,4 +21,4 @@ export const CONTROLLER_NAME = 'Tin Milanović';
 export const CONTACT_EMAIL = 'milanovic.tin@gmail.com';
 
 /** When the policy last changed, as an ISO date. Shown in the reader's language. */
-export const LEGAL_UPDATED = '2026-11-25';
+export const LEGAL_UPDATED = '2026-12-02';

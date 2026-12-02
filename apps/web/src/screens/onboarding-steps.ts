@@ -131,20 +131,50 @@ export function readStep(raw: string | undefined): OnboardingStep {
   return match ?? ONBOARDING_STEPS[0];
 }
 
-/** The step after this one, or null at the end of the flow. */
-export function nextStep(step: OnboardingStep): OnboardingStep | null {
-  return ONBOARDING_STEPS[ONBOARDING_STEPS.indexOf(step) + 1] ?? null;
+/**
+ * The questions this account is asked, in order: every one, or every one but
+ * the name when Apple has already given it.
+ *
+ * Apple's review rejects an app that asks a Sign in with Apple user for
+ * something Apple supplied, and a name typed into a box the person already
+ * filled in on Apple's sheet is the plainest case of it. Skipped rather than
+ * shown filled in, so the count says nine and Back steps over it. ADR-0201.
+ */
+export function welcomeSteps(nameFromSignIn: boolean): readonly OnboardingStep[] {
+  return nameFromSignIn ? ONBOARDING_STEPS.filter((step) => step !== 'name') : ONBOARDING_STEPS;
+}
+
+/**
+ * The step after this one, or null at the end of the flow.
+ *
+ * Walks the full order and takes the next step still asked, so even a step
+ * that is not asked (a URL typed by hand) leads on to the right place.
+ */
+export function nextStep(
+  step: OnboardingStep,
+  steps: readonly OnboardingStep[] = ONBOARDING_STEPS,
+): OnboardingStep | null {
+  const after = ONBOARDING_STEPS.slice(ONBOARDING_STEPS.indexOf(step) + 1);
+  return after.find((candidate) => steps.includes(candidate)) ?? null;
 }
 
 /** The step before this one, or null at the start. */
-export function previousStep(step: OnboardingStep): OnboardingStep | null {
-  const index = ONBOARDING_STEPS.indexOf(step);
-  return index <= 0 ? null : (ONBOARDING_STEPS[index - 1] ?? null);
+export function previousStep(
+  step: OnboardingStep,
+  steps: readonly OnboardingStep[] = ONBOARDING_STEPS,
+): OnboardingStep | null {
+  const before = ONBOARDING_STEPS.slice(0, Math.max(ONBOARDING_STEPS.indexOf(step), 0));
+  return before.reverse().find((candidate) => steps.includes(candidate)) ?? null;
 }
 
-/** One-based position and the total. */
-export function progressOf(step: OnboardingStep): { position: number; total: number } {
-  return { position: ONBOARDING_STEPS.indexOf(step) + 1, total: ONBOARDING_STEPS.length };
+/** One-based position among the steps asked, and how many are asked. */
+export function progressOf(
+  step: OnboardingStep,
+  steps: readonly OnboardingStep[] = ONBOARDING_STEPS,
+): { position: number; total: number } {
+  const index = ONBOARDING_STEPS.indexOf(step);
+  const earlier = steps.filter((candidate) => ONBOARDING_STEPS.indexOf(candidate) < index);
+  return { position: earlier.length + 1, total: steps.length };
 }
 
 /**

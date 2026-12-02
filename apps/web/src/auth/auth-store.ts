@@ -11,6 +11,7 @@ import {
   listenForAppUrl,
   openExternal,
 } from '../lib/native/shell.js';
+import { signsInWithApple } from './apple-account.js';
 import { authCodeFrom } from '../lib/native/shell-rules.js';
 import { forgetDeletedAccount, handOverDevice } from '../lib/powersync/database.js';
 import { forgetFriendsOnDevice } from '../lib/friends/cache.js';
@@ -52,6 +53,8 @@ interface AuthStore {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
+  /** Apple's native sheet, iOS only (ADR-0201). Closing the sheet is not an error. */
+  signInWithApple: () => Promise<void>;
   signOut: () => Promise<void>;
   /**
    * Delete the account on the server, then everything of it on this device.
@@ -187,6 +190,28 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   /**
+   * Sign in with Apple, through Apple's own sheet rather than a browser
+   * (ADR-0201). The work is in `apple-flow.ts`, loaded on the press so that
+   * none of it is in the app's first load. Closing the sheet comes back as no
+   * message at all: the screen returns to how it was.
+   */
+  signInWithApple: async () => {
+    set({ busy: true, error: null, notice: null, registeredUserId: null });
+    let error: string | null;
+    try {
+      const { signInWithAppleSheet } = await import('./apple-flow.js');
+      error = await signInWithAppleSheet((userId) => {
+        set({ registeredUserId: userId });
+      });
+    } catch (cause: unknown) {
+      console.warn('Sign in with Apple failed.', cause);
+      error = t().auth.notices.appleFailed;
+    }
+    // On success the listener has already set the session.
+    set({ busy: false, error });
+  },
+
+  /**
    * End the session, and hand the device over first.
    *
    * The order matters. PowerSync keeps one local database and one write queue
@@ -247,11 +272,23 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
    */
   deleteAccount: async () => {
     set({ busy: true, error: null, notice: null });
+    const appleAccount = signsInWithApple(get().session?.user.app_metadata);
 
     const { error } = await supabase.rpc('delete_my_account');
     if (error !== null) {
       set({ busy: false });
       return describeDeletionError(error.message);
+    }
+
+    // The Apple plugin keeps the account's last token and its name on the
+    // phone. Revoking the account's Apple tokens with Apple is a server's job
+    // and is not done yet (ADR-0201).
+    if (appleAccount) {
+      await import('../lib/native/apple-sign-in.js')
+        .then(({ forgetAppleSignIn }) => forgetAppleSignIn())
+        .catch((cause: unknown) => {
+          console.warn('Could not clear Apple sign-in from this device.', cause);
+        });
     }
 
     await forgetDeletedAccount().catch((cause: unknown) => {

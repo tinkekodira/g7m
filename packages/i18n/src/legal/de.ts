@@ -41,7 +41,7 @@ export const legal: LegalText = {
               {
                 term: 'Dein Konto',
                 detail:
-                  'Deine E-Mail-Adresse und, falls du eines nutzt, dein Passwort – gespeichert nur als Einweg-Hash. Wenn du „Weiter mit Google“ wählst, teilt Google uns deine E-Mail-Adresse und deine Google-Konto-ID mit und schickt eventuell deinen Namen und dein Profilbild, die die App nicht verwendet. Außerdem speichern wir, wann das Konto erstellt wurde und wann du dich zuletzt angemeldet hast.',
+                  'Deine E-Mail-Adresse und, falls du eines nutzt, dein Passwort – gespeichert nur als Einweg-Hash. Wenn du „Weiter mit Google“ wählst, teilt Google uns deine E-Mail-Adresse und deine Google-Konto-ID mit und schickt eventuell deinen Namen und dein Profilbild, die die App nicht verwendet. Wenn du „Mit Apple fortfahren“ wählst, teilt Apple uns deine E-Mail-Adresse – oder eine private Weiterleitungsadresse, wenn du deine verbirgst – und deine Apple-Konto-ID mit und beim ersten Mal den Namen, den du teilen möchtest. Außerdem speichern wir, wann das Konto erstellt wurde und wann du dich zuletzt angemeldet hast.',
               },
               {
                 term: 'Dein Profil',
@@ -147,7 +147,7 @@ export const legal: LegalText = {
               {
                 term: 'Apple',
                 detail:
-                  '„Mit Apple anmelden“ kommt bald. Wenn du es nutzt, teilt Apple uns deine E-Mail-Adresse mit – oder eine private Weiterleitungsadresse, wenn du deine verbirgst – und, wenn du es erlaubst, deinen Namen. Für dein Apple-Konto gilt Apples eigene Datenschutzerklärung.',
+                  'Nur wenn du „Mit Apple fortfahren“ wählst, was die iPhone-App anbietet: Apple bestätigt, wer du bist, und teilt uns deine E-Mail-Adresse mit – oder eine private Weiterleitungsadresse, wenn du deine verbirgst – und beim ersten Mal den Namen, den du teilen möchtest; er wird dein Anzeigename. Für dein Apple-Konto gilt Apples eigene Datenschutzerklärung.',
               },
             ],
           },

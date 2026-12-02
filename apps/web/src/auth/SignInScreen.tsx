@@ -2,14 +2,16 @@ import { currentLocale, t } from '@g7m/i18n';
 import { useState, type FormEvent } from 'react';
 import { Button, TextField, cx } from '@g7m/ui';
 import { useAuthStore } from './auth-store.js';
+import { showsAppleSignIn } from './apple-account.js';
 import { LanguageSelect } from '../components/LanguagePicker.js';
 import { LegalLinks } from '../components/LegalLinks.js';
 import { switchLanguage } from '../lib/language.js';
+import { detectPlatform } from '../platform.js';
 
 type Mode = 'sign-in' | 'sign-up' | 'reset';
 
 /**
- * Email and password, or Google.
+ * Email and password, or Google — and, in the iOS app, Apple (ADR-0201).
  *
  * The same form serves every mode rather than three routes: the fields are
  * nearly identical, and switching keeps whatever was already typed, which is
@@ -33,6 +35,9 @@ export function SignInScreen() {
   const signIn = useAuthStore((s) => s.signIn);
   const signUp = useAuthStore((s) => s.signUp);
   const signInWithGoogle = useAuthStore((s) => s.signInWithGoogle);
+  const signInWithApple = useAuthStore((s) => s.signInWithApple);
+  // The shell cannot change while the app runs, so this is read once.
+  const [offersApple] = useState(() => showsAppleSignIn(detectPlatform()));
   const requestPasswordReset = useAuthStore((s) => s.requestPasswordReset);
   const clearError = useAuthStore((s) => s.clearError);
 
@@ -210,6 +215,28 @@ export function SignInScreen() {
             <span className="h-px flex-1 bg-subtle" />
           </div>
 
+          {/* Above Google, the same size, in Apple's own colours: Apple's
+              rules for the button, and the reason it exists (App Store
+              Guideline 4.8). iOS app only. ADR-0201. */}
+          {offersApple && (
+            <button
+              type="button"
+              className={cx(
+                'apple-sign-in inline-flex min-h-14 w-full items-center justify-center gap-2 px-6',
+                'rounded-control text-lg font-medium select-none',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                'disabled:cursor-not-allowed',
+              )}
+              disabled={busy}
+              onClick={() => {
+                void signInWithApple();
+              }}
+            >
+              <AppleLogo />
+              {t().auth.apple}
+            </button>
+          )}
+
           <Button
             variant="secondary"
             size="lg"
@@ -242,6 +269,19 @@ export function SignInScreen() {
       {/* What happens to an account's data, readable before there is one. */}
       <LegalLinks className="justify-center" />
     </main>
+  );
+}
+
+/**
+ * Apple's logo, which the button must carry. Sized to the title beside it and
+ * drawn in its colour, so it is black on white and white on black with the
+ * button.
+ */
+function AppleLogo() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="currentColor">
+      <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+    </svg>
   );
 }
 

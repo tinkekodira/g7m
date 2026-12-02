@@ -13,6 +13,7 @@ import {
   previousStep,
   progressOf,
   readStep,
+  welcomeSteps,
   type OnboardingAnswers,
 } from './onboarding-steps.js';
 
@@ -183,5 +184,33 @@ describe('isUsableBodyweight', () => {
     for (const kg of [0, 8.2, 825, 82_500, -80, Number.NaN]) {
       expect(isUsableBodyweight(kg), String(kg)).toBe(false);
     }
+  });
+});
+
+describe('a name Apple already gave', () => {
+  const steps = welcomeSteps(true);
+
+  it('is not asked for again', () => {
+    expect(steps).not.toContain('name');
+    expect(steps).toHaveLength(ONBOARDING_STEPS.length - 1);
+    expect(welcomeSteps(false)).toEqual(ONBOARDING_STEPS);
+  });
+
+  it('is stepped over going forward and back', () => {
+    expect(nextStep('language', steps)).toBe('dob');
+    expect(previousStep('dob', steps)).toBe('language');
+    expect(previousStep('language', steps)).toBeNull();
+    expect(nextStep('guidance', steps)).toBeNull();
+  });
+
+  it('is left out of the count', () => {
+    expect(progressOf('language', steps)).toEqual({ position: 1, total: steps.length });
+    expect(progressOf('dob', steps)).toEqual({ position: 2, total: steps.length });
+    expect(progressOf('guidance', steps).position).toBe(steps.length);
+  });
+
+  it('still leads on from its own URL, typed by hand', () => {
+    expect(nextStep('name', steps)).toBe('dob');
+    expect(previousStep('name', steps)).toBe('language');
   });
 });
