@@ -871,6 +871,19 @@ body,
   --pinned-inset: 0px;
 }
 
+/* While the phone's keyboard is up the bar goes, rather than riding up on top
+   of the keyboard over the field being typed into, and what stood on it drops
+   back to the bottom edge. The keyboard covers the home indicator, so no safe
+   area either. Set by the native shell only (listenForKeyboard, ADR-0202). */
+:root[data-keyboard='open'] [data-tab-bar] {
+  display: none;
+}
+
+:root[data-keyboard='open']:has([data-tab-bar]) {
+  --tab-bar-offset: 0px;
+  --pinned-inset: 0px;
+}
+
 /* No text selection or long-press callout in the shell chrome — it makes a
    WebView feel like a web page instead of an app. Inputs opt back in. */
 body {

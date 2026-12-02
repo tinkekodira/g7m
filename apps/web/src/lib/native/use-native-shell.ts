@@ -1,7 +1,13 @@
 import { useEffect } from 'react';
 import { useThemeStore } from '../use-theme.js';
 import { dismissLayer, openLayer } from './layers.js';
-import { applyNativeChrome, hideSplash, listenForBackButton, minimizeApp } from './shell.js';
+import {
+  applyNativeChrome,
+  hideSplash,
+  listenForBackButton,
+  listenForKeyboard,
+  minimizeApp,
+} from './shell.js';
 
 /**
  * The three things the shell has to be told, wired into the app's lifetime.
@@ -15,6 +21,8 @@ import { applyNativeChrome, hideSplash, listenForBackButton, minimizeApp } from 
  *   makes a fast start look slow.
  * - **Android's back gesture** closes the dialog on top, or does what back
  *   means on that screen (ADR-0183).
+ * - **The keyboard** hides the tab bar while it is up, so the bar does not sit
+ *   on top of it (ADR-0202).
  */
 export function useNativeShell(ready: boolean): void {
   const theme = useThemeStore((state) => state.theme);
@@ -26,6 +34,8 @@ export function useNativeShell(ready: boolean): void {
   useEffect(() => {
     if (ready) void hideSplash();
   }, [ready]);
+
+  useEffect(() => listenForKeyboard(), []);
 
   useEffect(
     () =>

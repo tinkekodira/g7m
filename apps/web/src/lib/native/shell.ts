@@ -157,6 +157,49 @@ export function listenForBackButton(act: (action: BackAction) => void): () => vo
   };
 }
 
+/**
+ * Tell the page while the phone's keyboard is up, as `data-keyboard="open"` on
+ * the root element. ADR-0202.
+ *
+ * In the app the WebView shrinks to end where the keyboard begins
+ * (`resize: native` on iOS, the system bars' padding on Android), and the tab
+ * bar is pinned to the bottom of the WebView, so it rode up and sat on top of
+ * the keyboard, over whatever was being typed into. The stylesheet hides the
+ * bar while this attribute is set. A browser tab is left alone: Safari keeps
+ * the page full height and the keyboard simply covers the bar.
+ *
+ * Returns a function that stops listening and clears the attribute.
+ */
+export function listenForKeyboard(): () => void {
+  if (!isNative()) return () => undefined;
+  const root = globalThis.document.documentElement;
+  const removers: (() => void)[] = [];
+  let stopped = false;
+
+  void tryNative('keyboard', async () => {
+    const { Keyboard } = await import('@capacitor/keyboard');
+    const handles = await Promise.all([
+      Keyboard.addListener('keyboardWillShow', () => {
+        root.dataset['keyboard'] = 'open';
+      }),
+      Keyboard.addListener('keyboardWillHide', () => {
+        delete root.dataset['keyboard'];
+      }),
+    ]);
+    for (const handle of handles) {
+      if (stopped) await handle.remove();
+      else removers.push(() => void handle.remove());
+    }
+    return true;
+  });
+
+  return () => {
+    stopped = true;
+    for (const remove of removers) remove();
+    delete root.dataset['keyboard'];
+  };
+}
+
 /** Put the app in the background, as Android's own apps do at the top level. */
 export async function minimizeApp(): Promise<void> {
   if (nativePlatform() !== 'android') return;

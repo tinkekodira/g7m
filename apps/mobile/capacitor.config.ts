@@ -62,9 +62,18 @@ const config: CapacitorConfig = {
      * iOS modes. On Android, Capacitor 8's built-in SystemBars plugin pads
      * the WebView for the keyboard itself; `resizeOnFullScreen` would resize
      * it a second time, and SystemBars warns at startup when it is set.
+     *
+     * Shrinking the WebView leaves the window behind it bare, and the window
+     * is black: iOS 26's keyboard has rounded corners and a margin, and the
+     * black showed through around it. `dom` paints the window in the page's
+     * own background, read from the body each time the keyboard opens, so it
+     * follows the light and dark themes (ADR-0202). The tab bar is hidden
+     * while the keyboard is up (`listenForKeyboard` in the web app), so it
+     * does not ride up on top of it.
      */
     Keyboard: {
       resize: KeyboardResize.Native,
+      autoBackdropColor: 'dom',
     },
 
     /**
