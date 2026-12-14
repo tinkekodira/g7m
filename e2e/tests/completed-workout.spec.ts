@@ -28,6 +28,24 @@ test('calendar opens the exercise log and corrections persist offline without re
   // Editing an earlier session must never add forgotten exercises to the live one.
   await startWith(page, 'Dumbbell Curl');
   await page.goto('/#/calendar');
+  // The time, the pencil and the bin sit on one line.
+  const row = page.locator('article').first();
+  const centres = await Promise.all(
+    [
+      row.locator('.numeric').first(),
+      row.getByRole('link', { name: 'Edit workout', exact: true }),
+      row.getByRole('button', { name: 'Delete this workout' }),
+    ].map(async (part) => {
+      const box = await part.boundingBox();
+      if (box === null) throw new Error('Not on screen');
+      return box.y + box.height / 2;
+    }),
+  );
+  expect(Math.max(...centres) - Math.min(...centres)).toBeLessThanOrEqual(1);
+  // The pencil goes straight to the corrections, and back lands on the day.
+  await page.getByRole('link', { name: 'Edit workout', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/workout/${finished.id}`));
+  await page.goBack();
   await page.getByRole('link', { name: 'Open the workout', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${finished.id}/details`));
   await expect(
@@ -157,4 +175,14 @@ test('calendar opens the exercise log and corrections persist offline without re
   expect(
     await sql('select id from public.session_exercises where session_id = $1', [finished.id]),
   ).toHaveLength(2);
+
+  // Nor does the calendar offer a pencil that would open onto a closed door.
+  const day = await page.evaluate((at) => {
+    const date = new Date(at);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }, finished.ended_at);
+  await page.goto(`/#/calendar?day=${day}`);
+  await expect(page.getByRole('button', { name: 'Delete this workout' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Edit workout', exact: true })).toBeHidden();
 });
