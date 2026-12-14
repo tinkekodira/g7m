@@ -1,11 +1,12 @@
 import { t } from '@g7m/i18n';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { canEditWorkout, type RecapRewards } from '@g7m/core';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { loadWorkoutRecap } from '../lib/db/workout-recap.js';
 import { WorkoutRecap } from '../components/WorkoutRecap.js';
 import { PastTimeButton } from '../components/PastTimeSheet.js';
 import { givenPastTime, pastTimeable } from '../lib/past-time.js';
+import { useNow } from '../lib/use-now.js';
 import { LevelUpCelebration } from '../components/LevelUpCelebration.js';
 import { SessionBody } from '../components/SessionBody.js';
 import { HeaderLink } from '../components/HeaderLink.js';
@@ -21,20 +22,7 @@ export function SessionDetailScreen() {
   const navigate = useNavigate();
   const [celebration, setCelebration] = useState<RecapRewards | null>(null);
   const details = location.pathname.endsWith('/details');
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const refresh = () => {
-      setNow(new Date());
-    };
-    const timer = setInterval(refresh, 1000);
-    document.addEventListener('visibilitychange', refresh);
-    window.addEventListener('pageshow', refresh);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', refresh);
-      window.removeEventListener('pageshow', refresh);
-    };
-  }, []);
+  const now = useNow(1000);
   const navigation = location.state as { workoutFinished?: boolean; afterwards?: string } | null;
   const fresh = navigation?.workoutFinished === true;
   const afterwards = navigation?.afterwards ?? '/';

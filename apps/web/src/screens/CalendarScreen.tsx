@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import {
   DEFAULT_WEEK_START,
   byDay,
+  canEditWorkout,
   dateKey,
   monthGrid,
   startOfMonth,
@@ -19,9 +20,10 @@ import {
 import type { SessionSummary } from '@g7m/db';
 import { Button, cx } from '@g7m/ui';
 import { HeaderLink } from '../components/HeaderLink.js';
-import { ChevronLeftIcon, ChevronRightIcon, TrashIcon } from '../components/icons.js';
+import { ChevronLeftIcon, ChevronRightIcon, PencilIcon, TrashIcon } from '../components/icons.js';
 import { StepArrow } from '../components/StepArrow.js';
 import { useCatalogue, useWrite } from '../lib/db/use-catalogue.js';
+import { useNow } from '../lib/use-now.js';
 import {
   dayLabel,
   dayTitle,
@@ -368,6 +370,9 @@ interface WorkoutDetail {
  * An empty day that has gone offers to log a workout against it. Not today —
  * a workout today is one to start, from Home — and not while another workout
  * is open, since only one can be.
+ *
+ * The pencil goes straight to correcting a workout, and is there only while
+ * that is still allowed (ADR-0203, ADR-0204).
  */
 function DayWorkouts({
   day,
@@ -388,6 +393,7 @@ function DayWorkouts({
   readonly onLogPast: () => void;
   readonly onDelete: (sessionId: string) => void;
 }) {
+  const now = useNow(30_000);
   const ids = workouts.map((workout) => workout.sessionId);
 
   const details = useCatalogue<readonly WorkoutDetail[]>(
@@ -468,6 +474,13 @@ function DayWorkouts({
       ) : (
         workouts.map((workout) => {
           const minutes = trainingMinutes([workout.firstSetAt, workout.lastSetAt]);
+          // A workout logged afterwards has a day and no time of day until the
+          // lifter gives it one (ADR-0193); its noon start is a placeholder,
+          // not a fact. Said under the name: beside it, with two buttons, it
+          // left a phone no room for the name itself.
+          const untimed =
+            workout.source === 'past' &&
+            (workout.endedAt?.getTime() ?? 0) <= workout.startedAt.getTime();
           const detail = details.data?.find((entry) => entry.sessionId === workout.sessionId);
 
           return (
@@ -475,23 +488,25 @@ function DayWorkouts({
               key={workout.sessionId}
               className="rise rounded-card border border-subtle bg-surface p-4"
             >
-              <div className="flex items-baseline justify-between gap-3">
+              <div className="flex items-center justify-between gap-3">
                 <h3 className="min-w-0 truncate text-base font-semibold text-primary">
                   {workout.name ?? workoutTitle(workout.work, workout.boutCount)}
                 </h3>
-                <span className="flex shrink-0 items-baseline gap-2">
-                  <span className="numeric text-xs text-muted">
-                    {/* A workout logged afterwards has a day and no time of
-                        day until the lifter gives it one (ADR-0193); its noon
-                        start is a placeholder, not a fact. */}
-                    {workout.source === 'past' &&
-                    (workout.endedAt?.getTime() ?? 0) <= workout.startedAt.getTime()
-                      ? t().history.calendar.loggedAfterwards
-                      : formatTime(workout.startedAt, {
-                          hour: 'numeric',
-                          minute: '2-digit',
-                        })}
-                  </span>
+                <span className="flex shrink-0 items-center">
+                  {!untimed && (
+                    <span className="numeric text-xs text-muted">
+                      {formatTime(workout.startedAt, { hour: 'numeric', minute: '2-digit' })}
+                    </span>
+                  )}
+                  {canEditWorkout(workout.endedAt, now) && (
+                    <Link
+                      to={`/workout/${workout.sessionId}`}
+                      aria-label={t().history.session.edit}
+                      className="-my-3 inline-flex min-h-tap min-w-tap items-center justify-center rounded-control text-medal-gold active:bg-elevated"
+                    >
+                      <PencilIcon className="size-5.5" />
+                    </Link>
+                  )}
                   <button
                     type="button"
                     aria-label={t().history.calendar.deleteWorkout}
@@ -499,9 +514,9 @@ function DayWorkouts({
                     onClick={() => {
                       onDelete(workout.sessionId);
                     }}
-                    className="-my-3 -mr-2 inline-flex min-h-tap min-w-tap items-center justify-center rounded-control text-destructive active:bg-elevated disabled:opacity-50"
+                    className="-my-3 -mr-3 inline-flex min-h-tap min-w-tap items-center justify-center rounded-control text-destructive active:bg-elevated disabled:opacity-50"
                   >
-                    <TrashIcon className="size-4" />
+                    <TrashIcon className="size-5.5" />
                   </button>
                 </span>
               </div>
@@ -509,6 +524,7 @@ function DayWorkouts({
                 {describeWork(workout.setCount, workout.boutCount)}
                 {minutes !== null && ` · ${t().progress.minutes(minutes)}`}
                 {workout.gymName !== null && ` · ${workout.gymName}`}
+                {untimed && ` · ${t().history.calendar.loggedAfterwards}`}
               </p>
 
               {detail === undefined ? (

@@ -10976,3 +10976,25 @@ can be corrected and still be counted before the score is final.
 
 The window is enforced on the device, as before. No schema, migration or
 PowerSync rule change is required.
+
+## ADR-0204 — A pencil on the calendar goes straight to correcting a workout
+
+**Status:** accepted · **Date:** 2026-12-14 · **Amends:** ADR-0169, ADR-0203
+
+Correcting a workout took two steps from the calendar: open it, then Edit
+workout. Each workout under the chosen day now carries a pencil beside the bin
+that opens the same editor. It is drawn in the gold the favourite star uses,
+so it reads apart from the red bin next to it.
+
+The pencil is there only while `canEditWorkout` allows it, 24 hours from the
+end. After that it goes, rather than staying to open onto "Editing closed". The
+clock behind it is `useNow`, taken out of the details screen so both refresh on
+a tick and when the app comes back to the front.
+
+Both icons grow from 16 to 22 px and keep their 48 px targets. The row is
+centred rather than set on a shared baseline, which had lifted the icon above
+the time. "Logged afterwards" moves from the time's place to the line under the
+name, because with two buttons beside it a narrow phone had no room left for
+the name.
+
+No schema, migration or PowerSync rule change is required.
