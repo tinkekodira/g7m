@@ -10954,3 +10954,25 @@ with the keyboard, on iOS and Android; stopping removes the listeners and the
 mark, including when they arrive after stopping; and nothing happens in a
 browser. The keyboard itself cannot be driven outside a phone, so the bar and
 the corners are left to be checked on one.
+
+## ADR-0203 — Completed workouts stay editable for 24 hours
+
+**Status:** accepted · **Date:** 2026-12-14 · **Amends:** ADR-0169
+
+Two hours was too short: a lifter who notices a wrong weight in the evening, or
+remembers a forgotten exercise the next morning, found the workout already
+closed. The correction window opened from the calendar's workout details now
+runs for 24 hours from `ended_at`. Everything else in ADR-0169 stands: the exact
+boundary is closed, corrections never reopen the workout or move its clocks,
+and every repository mutation checks the same deadline.
+
+The length lives in one constant, `WORKOUT_EDIT_WINDOW_MS` in
+`packages/core/src/workout-edit.ts`, read by both the screens and the
+repository guards. The copy in all six languages says 24 hours.
+
+It still fits inside friend challenges: they finalise 24 hours after their
+seven days end (192 hours), so a workout finished in a challenge's last hour
+can be corrected and still be counted before the score is final.
+
+The window is enforced on the device, as before. No schema, migration or
+PowerSync rule change is required.

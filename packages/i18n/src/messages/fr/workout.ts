@@ -9,7 +9,7 @@ export const workout: Messages['workout'] = {
   notOnDevice: 'Cette séance n’est pas sur cet appareil.',
   progress: 'Progrès',
   editingClosed: 'Modification fermée',
-  editWindow: 'Les séances sont modifiables pendant 2 heures après la fin.',
+  editWindow: 'Les séances sont modifiables pendant 24 heures après la fin.',
   details: 'Détails de la séance',
   boutRemoved: 'Bloc supprimé.',
   titleEdit: 'Modifier la séance',
@@ -19,7 +19,7 @@ export const workout: Messages['workout'] = {
   lifted: (weight: string) => `${weight} soulevés`,
   calendar: 'Calendrier',
   editingHint:
-    'Enregistre chaque série modifiée avec Enregistrer ou la coche. La modification se ferme 2 heures après la fin.',
+    'Enregistre chaque série modifiée avec Enregistrer ou la coche. La modification se ferme 24 heures après la fin.',
   uncounted: (sets: number) =>
     `${sets === 1 ? 'Une série n’est pas comptée' : `${String(sets)} séries ne sont pas comptées`} dans le total : il leur faut un poids de corps comme référence.`,
   addExercise: '+ Ajouter un exercice',

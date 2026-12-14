@@ -287,7 +287,7 @@ export class SessionRepository {
     if (session === null) throw new Error(`No session ${sessionId} on this device.`);
     const { now } = resolveContext(this.context);
     if (session.endedAt !== null && !canEditWorkout(session.endedAt, now())) {
-      throw new Error('This workout can only be edited for 2 hours after completion.');
+      throw new Error('This workout can only be edited for 24 hours after completion.');
     }
   }
 

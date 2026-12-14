@@ -143,7 +143,7 @@ test('calendar opens the exercise log and corrections persist offline without re
   await page.getByRole('link', { name: 'Edit workout', exact: true }).click();
   await page.getByRole('link', { name: '+ Add an exercise', exact: true }).click();
   await page.clock.setFixedTime(
-    new Date(new Date(finished.ended_at).getTime() + 2 * 60 * 60 * 1000),
+    new Date(new Date(finished.ended_at).getTime() + 24 * 60 * 60 * 1000),
   );
   await page.getByLabel('Search').fill('Plank');
   await page.getByRole('button', { name: /^Plank/ }).click();
@@ -152,7 +152,7 @@ test('calendar opens the exercise log and corrections persist offline without re
   await expect(page.getByRole('heading', { name: 'Editing closed', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Workout details', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Edit workout', exact: true })).toBeHidden();
-  await expect(page.getByText('Editing closed 2 hours after completion.')).toBeVisible();
+  await expect(page.getByText('Editing closed 24 hours after completion.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Cable Fly', exact: true })).toBeVisible();
   expect(
     await sql('select id from public.session_exercises where session_id = $1', [finished.id]),

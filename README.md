@@ -25,7 +25,7 @@ What it does:
   Finish opens a four-card swipeable recap: session totals and rewards, a 3D body
   highlighting trained muscles with percentages, exercise weight trends, and the
   complete exercise log. History opens the full exercise log with weights, sets
-  and reps. Edit a completed workout for two hours after its saved completion
+  and reps. Edit a completed workout for 24 hours after its saved completion
   time, including adding forgotten exercises; corrections also work offline.
   The recap remains available from the workout details. Continue, routine saving
   and deletion stay visible below every card in a full-screen recap without the tab bar.
