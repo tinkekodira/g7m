@@ -59,7 +59,7 @@ describe('starting and finishing a workout', () => {
     clock = new Date('2026-09-06T10:30:00Z');
     await sessions.finish(session.id);
     const active = await sessions.start();
-    clock = new Date('2026-09-06T12:29:59.999Z');
+    clock = new Date('2026-09-07T10:29:59.999Z');
     await sessions.completeSet(set.id, { weightKg: 110, reps: 6 });
     const added = await sessions.addExercise(session.id, 'row');
     const forgotten = await sessions.addSet(added.id, template({ weightKg: 60 }));
@@ -86,7 +86,7 @@ describe('starting and finishing a workout', () => {
     const other = await sessions.addExercise(session.id, 'row');
     const removedExercise = await sessions.removeExercise(other.id);
     await sessions.finish(session.id);
-    clock = new Date('2026-09-06T12:00:00Z');
+    clock = new Date('2026-09-07T10:00:00Z');
     const changes = [
       () => sessions.updateSet(set.id, { reps: 10 }),
       () => sessions.completeSet(set.id),
@@ -104,7 +104,7 @@ describe('starting and finishing a workout', () => {
       () => sessions.restoreSets([removed!]),
       () => sessions.restoreExercise(removedExercise!),
     ];
-    for (const change of changes) await expect(change()).rejects.toThrow('2 hours');
+    for (const change of changes) await expect(change()).rejects.toThrow('24 hours');
     expect(await sessions.setsFor(entry.id)).toHaveLength(1);
     expect((await sessions.setById(set.id))?.reps).toBe(5);
     expect(await sessions.exercisesFor(session.id)).toHaveLength(1);

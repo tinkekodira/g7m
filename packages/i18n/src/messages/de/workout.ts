@@ -7,7 +7,7 @@ export const workout: Messages['workout'] = {
   notOnDevice: 'Dieses Training ist nicht auf diesem Gerät.',
   progress: 'Fortschritt',
   editingClosed: 'Bearbeitung geschlossen',
-  editWindow: 'Trainings können bis 2 Stunden nach dem Abschluss bearbeitet werden.',
+  editWindow: 'Trainings können bis 24 Stunden nach dem Abschluss bearbeitet werden.',
   details: 'Trainingsdetails',
   boutRemoved: 'Einheit entfernt.',
   titleEdit: 'Training bearbeiten',
@@ -17,7 +17,7 @@ export const workout: Messages['workout'] = {
   lifted: (weight: string) => `${weight} bewegt`,
   calendar: 'Kalender',
   editingHint:
-    'Speichere jeden geänderten Satz mit „Speichern“ oder dem Haken. Die Bearbeitung schließt 2 Stunden nach dem Abschluss.',
+    'Speichere jeden geänderten Satz mit „Speichern“ oder dem Haken. Die Bearbeitung schließt 24 Stunden nach dem Abschluss.',
   uncounted: (sets: number) =>
     `${sets === 1 ? 'Ein Satz wird' : `${String(sets)} Sätze werden`} nicht in der Summe gezählt – sie brauchen ein Körpergewicht als Maßstab.`,
   addExercise: '+ Übung hinzufügen',

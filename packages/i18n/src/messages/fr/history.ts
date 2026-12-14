@@ -30,8 +30,8 @@ export const history: Messages['history'] = {
     notOnDevice:
       'Cette séance n’est pas sur cet appareil. Elle n’a peut-être pas encore été synchronisée, ou elle a été abandonnée.',
     edit: 'Modifier la séance',
-    editable: 'Modifiable pendant 2 heures après la fin.',
-    closed: 'Modification fermée 2 heures après la fin.',
+    editable: 'Modifiable pendant 24 heures après la fin.',
+    closed: 'Modification fermée 24 heures après la fin.',
     recap: 'Récap de la séance',
     noExercises: 'Aucun exercice enregistré.',
     actions: 'Actions de la séance',

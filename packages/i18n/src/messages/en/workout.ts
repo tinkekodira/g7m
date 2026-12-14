@@ -6,7 +6,7 @@ export const workout = {
   notOnDevice: 'That workout is not on this device.',
   progress: 'Progress',
   editingClosed: 'Editing closed',
-  editWindow: 'Workouts can be edited for 2 hours after completion.',
+  editWindow: 'Workouts can be edited for 24 hours after completion.',
   details: 'Workout details',
   boutRemoved: 'Bout removed.',
   titleEdit: 'Edit workout',
@@ -16,7 +16,7 @@ export const workout = {
   lifted: (weight: string) => `${weight} lifted`,
   calendar: 'Calendar',
   editingHint:
-    'Save each changed set with Save or the tick. Editing closes 2 hours after completion.',
+    'Save each changed set with Save or the tick. Editing closes 24 hours after completion.',
   uncounted: (sets: number) =>
     `${sets === 1 ? 'One set is' : `${String(sets)} sets are`} not counted in the total — they need a bodyweight to measure against.`,
   addExercise: '+ Add an exercise',

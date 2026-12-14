@@ -29,8 +29,8 @@ export const history = {
     notOnDevice:
       'That workout is not on this device. It may not have synced yet, or it may have been discarded.',
     edit: 'Edit workout',
-    editable: 'Editable for 2 hours after completion.',
-    closed: 'Editing closed 2 hours after completion.',
+    editable: 'Editable for 24 hours after completion.',
+    closed: 'Editing closed 24 hours after completion.',
     recap: 'Workout recap',
     noExercises: 'No exercises logged.',
     actions: 'Workout actions',

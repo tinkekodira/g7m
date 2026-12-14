@@ -30,8 +30,8 @@ export const history: Messages['history'] = {
     notOnDevice:
       'Ese entrenamiento no está en este dispositivo. Puede que aún no se haya sincronizado o que se haya descartado.',
     edit: 'Editar entrenamiento',
-    editable: 'Editable durante 2 horas después de terminarlo.',
-    closed: 'La edición se cerró 2 horas después de terminarlo.',
+    editable: 'Editable durante 24 horas después de terminarlo.',
+    closed: 'La edición se cerró 24 horas después de terminarlo.',
     recap: 'Resumen del entrenamiento',
     noExercises: 'No hay ejercicios registrados.',
     actions: 'Acciones del entrenamiento',
